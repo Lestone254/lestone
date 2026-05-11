@@ -6,40 +6,291 @@
 
 {% block content %}
 
+<style>
+/* ============================================================
+   RESPONSIVE SYSTEM — mobile-first, scales up
+   ============================================================ */
+
+/* ---------- shared layout shell ---------- */
+.section-shell {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding-left: clamp(20px, 6vw, 80px);
+    padding-right: clamp(20px, 6vw, 80px);
+}
+
+/* ---------- HERO ---------- */
+.hero-section {
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    padding-top: 80px;
+    padding-bottom: 60px;
+}
+
+.hero-heading {
+    font-size: clamp(32px, 7vw, 72px);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+    color: #111827;
+    max-width: 860px;
+}
+
+.hero-subtext {
+    margin-top: 24px;
+    font-size: clamp(15px, 2vw, 18px);
+    line-height: 1.7;
+    color: var(--text-muted);
+    max-width: 600px;
+    font-weight: 300;
+}
+
+.hero-cta {
+    margin-top: 40px;
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.hero-stats {
+    margin-top: 52px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.stat-pill {
+    padding: 20px 28px;
+    border-radius: 12px;
+}
+
+/* ---------- BIO ---------- */
+.bio-section {
+    padding-top: clamp(60px, 10vw, 120px);
+    padding-bottom: clamp(60px, 10vw, 120px);
+}
+
+.bio-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: center;
+}
+
+.bio-photo-wrap {
+    display: flex;
+    justify-content: center;
+}
+
+.bio-photo-inner {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    aspect-ratio: 1 / 1;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1.5px solid var(--border-strong);
+    box-shadow: 0 24px 64px rgba(61, 90, 255, 0.12);
+}
+
+/* ---------- PORTFOLIO CTA ---------- */
+.portfolio-cta-section {
+    background: #fff;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding-top: clamp(48px, 7vw, 80px);
+    padding-bottom: clamp(48px, 7vw, 80px);
+    padding-left: clamp(20px, 6vw, 80px);
+    padding-right: clamp(20px, 6vw, 80px);
+}
+
+.portfolio-cta-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 36px;
+}
+
+/* ---------- PITCH ---------- */
+.pitch-section {
+    padding-top: clamp(60px, 10vw, 120px);
+    padding-bottom: clamp(60px, 10vw, 120px);
+    padding-left: clamp(20px, 6vw, 80px);
+    padding-right: clamp(20px, 6vw, 80px);
+    background: #f0f4ff;
+}
+
+.pitch-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.pitch-cards {
+    margin-top: 48px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    text-align: left;
+}
+
+/* ---------- CONTACT ---------- */
+.contact-section {
+    padding-top: clamp(60px, 10vw, 120px);
+    padding-bottom: clamp(60px, 10vw, 120px);
+}
+
+.contact-card {
+    background: var(--primary);
+    border-radius: 20px;
+    padding: clamp(40px, 6vw, 72px) clamp(28px, 6vw, 80px);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 36px;
+}
+
+.contact-heading {
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #fff;
+    margin-bottom: 14px;
+}
+
+/* ============================================================
+   TABLET  ≤ 900px
+   ============================================================ */
+@media (max-width: 900px) {
+    .bio-grid {
+        grid-template-columns: 1fr;
+        gap: 48px;
+    }
+
+    /* Show photo before text on narrow screens */
+    .bio-photo-wrap {
+        order: -1;
+    }
+
+    .bio-photo-inner {
+        max-width: 320px;
+    }
+
+    .pitch-cards {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* ============================================================
+   MOBILE  ≤ 600px
+   ============================================================ */
+@media (max-width: 600px) {
+    .hero-stats {
+        gap: 10px;
+    }
+
+    .stat-pill {
+        padding: 16px 20px;
+        flex: 1 1 calc(50% - 10px);
+        min-width: 120px;
+    }
+
+    .hero-cta {
+        flex-direction: column;
+    }
+
+    .hero-cta a {
+        width: 100%;
+        text-align: center;
+    }
+
+    .pitch-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .portfolio-cta-inner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .portfolio-cta-inner > div:last-child {
+        width: 100%;
+    }
+
+    .portfolio-cta-inner > div:last-child a {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .contact-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .contact-links {
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .section-line {
+        margin-left: 0 !important;
+    }
+}
+
+/* ============================================================
+   VERY SMALL  ≤ 380px
+   ============================================================ */
+@media (max-width: 380px) {
+    .stat-pill {
+        flex: 1 1 100%;
+    }
+}
+</style>
+
+
 <!-- ══════════════════════════════════════════
      HERO SECTION
 ══════════════════════════════════════════ -->
-<section style="min-height: 100vh; display: flex; align-items: center; padding-top: 64px; padding-left: 80px; padding-right: 80px; max-width: 1280px; margin: 0 auto;">
-    <div style="width: 100%;">
+<section class="hero-section">
+    <div class="section-shell" style="width: 100%;">
         <div class="hero-accent"></div>
-        <h1 class="font-display" style="font-size: clamp(40px, 6vw, 72px); font-weight: 800; line-height: 1.08; letter-spacing: -0.04em; color: #111827; max-width: 860px;">
+
+        <h1 class="hero-heading font-display">
             {{ profile.name|default:"LESTONE MANDIEKA" }}<br>
             <span style="color: var(--accent);">{{ profile.tagline|default:"Building Digital Experiences that Scale." }}</span>
         </h1>
-        <p style="margin-top: 28px; font-size: 18px; line-height: 1.7; color: var(--text-muted); max-width: 600px; font-weight: 300;">
+
+        <p class="hero-subtext">
             {{ profile.bio_short|default:"A multi-disciplinary software engineer specialising in high-performance cloud infrastructure and elegant user interfaces for enterprise-level platforms." }}
         </p>
-        <div style="margin-top: 48px; display: flex; gap: 16px; flex-wrap: wrap;">
+
+        <div class="hero-cta">
             <a href="#" class="btn-primary">View My Work</a>
             <a href="{% if profile.cv %}{{ profile.cv.url }}{% else %}#{% endif %}" class="btn-outline">Download CV</a>
         </div>
 
         <!-- Stats row -->
-        <div style="margin-top: 64px; display: flex; gap: 16px; flex-wrap: wrap;">
+        <div class="hero-stats">
             <div class="stat-pill">
-                <div class="font-display" style="font-size: 32px; font-weight: 800; color: var(--primary); letter-spacing: -0.03em;">
+                <div class="font-display" style="font-size: clamp(26px, 4vw, 32px); font-weight: 800; color: var(--primary); letter-spacing: -0.03em;">
                     {{ profile.years_experience|default:"5" }}+
                 </div>
                 <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Years Experience</div>
             </div>
             <div class="stat-pill">
-                <div class="font-display" style="font-size: 32px; font-weight: 800; color: var(--primary); letter-spacing: -0.03em;">
+                <div class="font-display" style="font-size: clamp(26px, 4vw, 32px); font-weight: 800; color: var(--primary); letter-spacing: -0.03em;">
                     {{ profile.projects_count|default:"10" }}+
                 </div>
                 <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Projects Delivered</div>
             </div>
             <div class="stat-pill">
-                <div class="font-display" style="font-size: 32px; font-weight: 800; color: var(--primary); letter-spacing: -0.03em;">
+                <div class="font-display" style="font-size: clamp(26px, 4vw, 32px); font-weight: 800; color: var(--primary); letter-spacing: -0.03em;">
                     {{ profile.clients_count|default:"3" }}+
                 </div>
                 <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Happy Clients</div>
@@ -52,68 +303,69 @@
 <!-- ══════════════════════════════════════════
      BIO SECTION
 ══════════════════════════════════════════ -->
-<section id="bio" style="padding: 120px 80px; max-width: 1280px; margin: 0 auto;">
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center;">
+<section id="bio" class="bio-section">
+    <div class="section-shell">
+        <div class="bio-grid">
 
-        <!-- Text -->
-        <div>
-            <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent);">About Me</span>
-            <h2 class="font-display" style="font-size: 40px; font-weight: 800; letter-spacing: -0.03em; color: #111827; margin-top: 12px; margin-bottom: 24px;">
-                Who I Am
-            </h2>
-            <div class="section-line" style="margin-bottom: 32px;"></div>
+            <!-- Text -->
+            <div>
+                <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent);">About Me</span>
+                <h2 class="font-display" style="font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -0.03em; color: #111827; margin-top: 12px; margin-bottom: 24px;">
+                    Who I Am
+                </h2>
+                <div class="section-line" style="margin-bottom: 32px;"></div>
 
-            <div style="display: flex; flex-direction: column; gap: 20px; font-size: 16px; line-height: 1.75; color: var(--text-muted); font-weight: 300;">
-                <p>
-                    {{ profile.bio_long|default:"With over a decade of experience in software engineering, I bridge the gap between technical complexity and user-centric design. My approach is rooted in precision, authority, and clarity." }}
-                </p>
-                <p>
-                    {{ profile.bio_extra|default:"I have led teams at Fortune 500 companies to deliver scalable solutions that process millions of transactions daily, always maintaining a focus on performance optimisation and code maintainability." }}
-                </p>
+                <div style="display: flex; flex-direction: column; gap: 20px; font-size: 16px; line-height: 1.75; color: var(--text-muted); font-weight: 300;">
+                    <p>
+                        {{ profile.bio_long|default:"With over a decade of experience in software engineering, I bridge the gap between technical complexity and user-centric design. My approach is rooted in precision, authority, and clarity." }}
+                    </p>
+                    <p>
+                        {{ profile.bio_extra|default:"I have led teams at Fortune 500 companies to deliver scalable solutions that process millions of transactions daily, always maintaining a focus on performance optimisation and code maintainability." }}
+                    </p>
+                </div>
+
+                <!-- Skills -->
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px;">
+                    {% for skill in skills %}
+                        <span class="skill-tag">{{ skill }}</span>
+                    {% empty %}
+                        <span class="skill-tag">System Architecture</span>
+                        <span class="skill-tag">React &amp; Next.js</span>
+                        <span class="skill-tag">Cloud Infrastructure</span>
+                        <span class="skill-tag">Django &amp; Python</span>
+                        <span class="skill-tag">Product Strategy</span>
+                        <span class="skill-tag">DevOps &amp; CI/CD</span>
+                    {% endfor %}
+                </div>
             </div>
 
-            <!-- Skills -->
-            <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px;">
-                {% for skill in skills %}
-                    <span class="skill-tag">{{ skill }}</span>
-                {% empty %}
-                    <span class="skill-tag">System Architecture</span>
-                    <span class="skill-tag">React &amp; Next.js</span>
-                    <span class="skill-tag">Cloud Infrastructure</span>
-                    <span class="skill-tag">Django &amp; Python</span>
-                    <span class="skill-tag">Product Strategy</span>
-                    <span class="skill-tag">DevOps &amp; CI/CD</span>
-                {% endfor %}
+            <!-- Photo -->
+            <div class="bio-photo-wrap">
+                <div class="bio-photo-inner">
+                    {% if profile.photo %}
+                        <img src="{{ profile.photo.url }}" alt="{{ profile.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    {% else %}
+                        <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #eef2ff 0%, #c7d2fe 100%); display: flex; align-items: center; justify-content: center;">
+                            <img src="{% static 'images/image.jpeg' %}" alt="{{ profile.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        </div>
+                    {% endif %}
+                    <div style="position: absolute; bottom: 0; right: 0; width: 80px; height: 80px; background: var(--accent); opacity: 0.08; border-radius: 50% 0 16px 0;"></div>
+                </div>
             </div>
-        </div>
 
-        <!-- Photo -->
-        <div style="display: flex; justify-content: center;">
-            <div style="position: relative; width: 100%; max-width: 420px; aspect-ratio: 1/1; border-radius: 16px; overflow: hidden; border: 1.5px solid var(--border-strong); box-shadow: 0 24px 64px rgba(61, 90, 255, 0.12);">
-                {% if profile.photo %}
-                    <img src="{{ profile.photo.url }}" alt="{{ profile.name }}" style="width: 100%; height: 100%; object-fit: cover;">
-                {% else %}
-                    <!-- Placeholder avatar -->
-                    <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #eef2ff 0%, #c7d2fe 100%); display: flex; align-items: center; justify-content: center;">
-                        <span class="material-symbols-outlined" style="font-size: 96px; color: #6366f1; opacity: 0.5;">person</span>
-                    </div>
-                {% endif %}
-                <!-- Decorative corner accent -->
-                <div style="position: absolute; bottom: 0; right: 0; width: 80px; height: 80px; background: var(--accent); opacity: 0.08; border-radius: 50% 0 16px 0;"></div>
-            </div>
         </div>
     </div>
 </section>
 
 
 <!-- ══════════════════════════════════════════
-     PORTFOLIO CTA SECTION  (replaces full portfolio grid)
+     PORTFOLIO CTA SECTION
 ══════════════════════════════════════════ -->
-<section style="background: #fff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 80px 80px;">
-    <div style="max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 40px;">
+<section class="portfolio-cta-section">
+    <div class="portfolio-cta-inner">
         <div style="max-width: 560px;">
             <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent);">Featured Work</span>
-            <h2 class="font-display" style="font-size: 40px; font-weight: 800; letter-spacing: -0.03em; color: #111827; margin-top: 12px; margin-bottom: 16px;">
+            <h2 class="font-display" style="font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -0.03em; color: #111827; margin-top: 12px; margin-bottom: 16px;">
                 Projects &amp; Case Studies
             </h2>
             <div class="section-line" style="margin-bottom: 24px;"></div>
@@ -137,15 +389,15 @@
 <!-- ══════════════════════════════════════════
      PITCH / WHY ME SECTION
 ══════════════════════════════════════════ -->
-<section id="pitch" style="padding: 120px 80px; background: #f0f4ff;">
-    <div style="max-width: 960px; margin: 0 auto; text-align: center;">
+<section id="pitch" class="pitch-section">
+    <div class="pitch-inner">
         <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent);">The Elevator Pitch</span>
-        <h2 class="font-display" style="font-size: 40px; font-weight: 800; letter-spacing: -0.03em; color: #111827; margin-top: 12px; margin-bottom: 0;">
+        <h2 class="font-display" style="font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -0.03em; color: #111827; margin-top: 12px; margin-bottom: 0;">
             Why Work With Me?
         </h2>
         <div class="section-line" style="margin: 16px auto 32px;"></div>
 
-        <p style="font-size: 20px; line-height: 1.65; color: var(--text-muted); font-weight: 300; font-style: italic; max-width: 780px; margin: 0 auto;">
+        <p style="font-size: clamp(16px, 2.2vw, 20px); line-height: 1.65; color: var(--text-muted); font-weight: 300; font-style: italic; max-width: 780px; margin: 0 auto;">
             "I don't just write code — I architect systems that solve business problems. My unique value lies in the intersection of
             <strong style="color: var(--primary); font-style: normal;">extreme technical precision</strong> and
             <strong style="color: var(--primary); font-style: normal;">strategic product thinking</strong>.
@@ -153,7 +405,7 @@
         </p>
 
         <!-- Value props -->
-        <div style="margin-top: 56px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; text-align: left;">
+        <div class="pitch-cards">
             <div class="pitch-card">
                 <span class="material-symbols-outlined" style="font-size: 36px; color: var(--accent); margin-bottom: 16px; display: block;">speed</span>
                 <h4 class="font-display" style="font-size: 18px; font-weight: 700; margin-bottom: 10px; color: #111827;">Performance</h4>
@@ -177,26 +429,28 @@
 <!-- ══════════════════════════════════════════
      CONTACT SECTION
 ══════════════════════════════════════════ -->
-<section id="contact" style="padding: 120px 80px; max-width: 1280px; margin: 0 auto;">
-    <div style="background: var(--primary); border-radius: 20px; padding: 72px 80px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 40px;">
-        <div style="max-width: 540px;">
-            <h2 class="font-display" style="font-size: 40px; font-weight: 800; letter-spacing: -0.03em; color: #fff; margin-bottom: 16px;">
-                Let's Build Something Great
-            </h2>
-            <p style="font-size: 17px; line-height: 1.7; color: rgba(255,255,255,0.8); font-weight: 300;">
-                Currently accepting high-impact projects and engineering leadership roles. Reach out to start a conversation.
-            </p>
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 16px; align-items: flex-start;">
-            <a href="mailto:{{ profile.email|default:'hello@example.com' }}"
-               style="background: #fff; color: var(--primary); padding: 16px 36px; border-radius: 10px; font-weight: 600; font-size: 15px; text-decoration: none; transition: opacity 0.2s; display: inline-block;"
-               onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
-                Get In Touch
-            </a>
-            <div style="display: flex; gap: 24px; margin-top: 8px;">
-                <a href="{{ profile.linkedin|default:'#' }}" style="font-size: 14px; color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.7)'">LinkedIn</a>
-                <a href="{{ profile.github|default:'#' }}" style="font-size: 14px; color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.7)'">GitHub</a>
-                <a href="{{ profile.twitter|default:'#' }}" style="font-size: 14px; color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.7)'">X / Twitter</a>
+<section id="contact" class="contact-section">
+    <div class="section-shell">
+        <div class="contact-card">
+            <div style="max-width: 540px;">
+                <h2 class="contact-heading font-display">
+                    Let's Build Something Great
+                </h2>
+                <p style="font-size: clamp(15px, 2vw, 17px); line-height: 1.7; color: rgba(255,255,255,0.8); font-weight: 300;">
+                    Currently accepting high-impact projects and engineering leadership roles. Reach out to start a conversation.
+                </p>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 16px; align-items: flex-start;">
+                <a href="mailto:{{ profile.email|default:'hello@example.com' }}"
+                   style="background: #fff; color: var(--primary); padding: 16px 36px; border-radius: 10px; font-weight: 600; font-size: 15px; text-decoration: none; transition: opacity 0.2s; display: inline-block; white-space: nowrap;"
+                   onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
+                    Get In Touch
+                </a>
+                <div class="contact-links" style="display: flex; gap: 24px; margin-top: 8px; flex-wrap: wrap;">
+                    <a href="{{ profile.linkedin|default:'#' }}" style="font-size: 14px; color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.7)'">LinkedIn</a>
+                    <a href="{{ profile.github|default:'#' }}" style="font-size: 14px; color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.7)'">GitHub</a>
+                    <a href="{{ profile.twitter|default:'#' }}" style="font-size: 14px; color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.7)'">X / Twitter</a>
+                </div>
             </div>
         </div>
     </div>

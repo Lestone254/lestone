@@ -8,12 +8,14 @@ cookiecutter==2.7.1
 Django==6.0.5
 django-browser-reload==1.21.0
 django-tailwind==4.4.2
+gunicorn==26.0.0
 honcho==2.0.0
 idna==3.14
 Jinja2==3.1.6
 markdown-it-py==4.2.0
 MarkupSafe==3.0.3
 mdurl==0.1.2
+packaging==26.2
 pillow==12.2.0
 Pygments==2.20.0
 pytailwindcss==0.3.0

@@ -13,7 +13,11 @@ SECRET_KEY = 'django-insecure-uqp-33pv%t2iz(ea_1#t=!-bk+actjhty7h)eou-*2gvi(+mw$
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    "lestone-production.up.railway.app",
+    "127.0.0.1",
+    "localhost",
+]
 
 
 # Application definition

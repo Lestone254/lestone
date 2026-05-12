@@ -15,27 +15,35 @@ def _get_profile():
         "name": "Lestone Mandieka",
         "tagline": "Building Digital Experiences that Scale.",
         "bio_short": (
-            "A multi-disciplinary software engineer specialising in "
-            "high-performance cloud infrastructure and elegant user "
-            "interfaces for enterprise-level platforms."
+            "Lestone Mandieka is an aspiring data engineer building a strong foundation in "
+            "data systems, analytics, and cloud technologies through the ALX program. "
+            "A passionate learner and emerging tech professional, Lestone is focused on "
+            "developing scalable data solutions that drive innovation — particularly at the "
+            "intersection of technology and the arts and film industry. "
         ),
         "bio_long": (
-            "With over a decade of experience in software engineering, "
-            "I bridge the gap between technical complexity and user-centric "
-            "design. My approach is rooted in precision, authority, and clarity."
+            "Lestone's goal is to bridge the gap between data and creativity by designing "
+            "platforms that enhance storytelling, sharpen audience insights, and support digital "
+            "content distribution. He is especially motivated by the potential of data "
+            "engineering to empower creators and bring artistic content to global audiences in "
+            "smarter, more accessible ways "
         ),
         "bio_extra": (
-            "I have led teams at growing startups and established companies to "
-            "deliver scalable solutions that process millions of transactions "
-            "daily — always maintaining a focus on performance and code quality."
+            "Through the ALX program, Lestone has completed multiple hands-on projects in "
+            "data analysis, SQL, and Python — demonstrating both strong technical ability and a "
+            "natural instinct for problem-solving. Beyond the technical, he brings clear "
+            "communication and a collaborative work style that makes him an effective team "
+            "member in any environment. Committed to continuous growth, Lestone is actively "
+            "preparing to make a meaningful contribution to data-driven organizations and is "
+            "eager to bring that energy to his next opportunity. "
         ),
         "email": "hello@lestone.dev",
         "linkedin": "#",
         "github": "#",
         "twitter": "#",
-        "years_experience": 5,
-        "projects_count": 10,
-        "clients_count": 5,
+        "years_experience": 0,
+        "projects_count": 0,
+        "clients_count": 0,
         # Set to None when you don't have a photo yet
         "photo": None,
         # Set to None when you don't have a CV file yet
@@ -46,10 +54,10 @@ def _get_profile():
 def _get_skills():
     """Return the list of skill tags shown in the Bio section."""
     return [
-        "System Architecture",
-        "React & Next.js",
+        "Data Engineering",
+        "SQL",
         "Django & Python",
-        "Cloud Infrastructure",
+        "Data Analysis",
         "PostgreSQL",
         "Product Strategy",
         "DevOps & CI/CD",

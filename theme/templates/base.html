@@ -7,7 +7,9 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>{% block title %}Lestone | Portfolio{% endblock %}</title>
     {% tailwind_css %}
-    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
     <style>
         :root {
             --primary: #0033cc;
@@ -22,26 +24,35 @@
         }
 
         body {
-            font-family: 'DM Sans', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             background-color: var(--surface);
             color: var(--text-base);
             -webkit-font-smoothing: antialiased;
+            font-weight: 400;
+            font-size: 15px;
+            line-height: 1.6;
         }
 
-        .font-display {
-            font-family: 'Syne', sans-serif;
-        }
+        /* Remove .font-display — Plus Jakarta Sans handles all weights */
 
         .material-symbols-outlined {
             font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
         }
 
+        /* Headings */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
         /* Navbar */
         .nav-link {
-            font-family: 'DM Sans', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 14px;
             font-weight: 500;
-            letter-spacing: 0.04em;
+            letter-spacing: -0.01em;
             color: var(--text-muted);
             transition: color 0.2s;
             text-decoration: none;
@@ -57,8 +68,8 @@
             border-radius: 999px;
             font-size: 13px;
             font-weight: 500;
-            font-family: 'DM Sans', sans-serif;
-            letter-spacing: 0.02em;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            letter-spacing: -0.01em;
             display: inline-block;
         }
 
@@ -101,9 +112,10 @@
             color: #fff;
             padding: 14px 32px;
             border-radius: 8px;
-            font-family: 'DM Sans', sans-serif;
-            font-weight: 500;
-            font-size: 15px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: -0.01em;
             border: none;
             cursor: pointer;
             transition: background 0.2s, opacity 0.2s;
@@ -118,9 +130,10 @@
             border: 1.5px solid var(--border);
             padding: 14px 32px;
             border-radius: 8px;
-            font-family: 'DM Sans', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-weight: 500;
-            font-size: 15px;
+            font-size: 14px;
+            letter-spacing: -0.01em;
             cursor: pointer;
             transition: background 0.2s, border-color 0.2s;
             text-decoration: none;
@@ -167,12 +180,13 @@
             margin-bottom: 8px;
             font-size: 14px;
             font-weight: 500;
+            font-family: 'Plus Jakarta Sans', sans-serif;
         }
         .message-success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
         .message-error   { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
         .message-info    { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
 
-        /* ── Responsive Navbar ── */
+        /* Responsive Navbar */
         .nav-wrapper {
             display: flex;
             justify-content: space-between;
@@ -238,7 +252,6 @@
             flex-direction: column;
             gap: 4px;
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
-            /* Slide-down animation */
             animation: slideDown 0.22s ease forwards;
         }
         .nav-mobile-menu.open { display: flex; }
@@ -249,15 +262,15 @@
         }
 
         .nav-mobile-link {
-            font-family: 'DM Sans', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 16px;
             font-weight: 500;
+            letter-spacing: -0.01em;
             color: var(--text-muted);
             text-decoration: none;
             padding: 12px 16px;
             border-radius: 8px;
             transition: background 0.15s, color 0.15s;
-            letter-spacing: 0.02em;
         }
         .nav-mobile-link:hover {
             background: #eef2ff;
@@ -284,7 +297,7 @@
             .nav-hamburger { display: flex; }
         }
 
-        /* Breakpoint: small tablets (769px – 1024px) */
+        /* Breakpoint: small tablets (769px–1024px) */
         @media (min-width: 769px) and (max-width: 1024px) {
             .nav-wrapper { padding: 0 40px; }
             .nav-desktop-links { gap: 24px; }
@@ -293,11 +306,11 @@
 </head>
 <body>
 
-<!-- ──────────────── Top Nav ──────────────── -->
+<!-- ============ Top Nav ============ -->
 <header style="position: fixed; top: 0; width: 100%; z-index: 50; background: rgba(245,247,255,0.88); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border);">
     <nav class="nav-wrapper">
         <!-- Brand -->
-        <div class="font-display" style="font-size: 20px; font-weight: 800; color: var(--primary); letter-spacing: -0.03em; z-index: 1;">
+        <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 700; color: var(--primary); letter-spacing: -0.04em; z-index: 1;">
             {% block brand %}LESTONE{% endblock %}
         </div>
 
@@ -311,7 +324,7 @@
         </div>
 
         <!-- Desktop CTA (hidden on mobile via CSS) -->
-        <a href="#contact" class="btn-primary nav-hire-btn" style="padding: 10px 24px; font-size: 14px;">Hire Me</a>
+        <a href="#contact" class="btn-primary nav-hire-btn" style="padding: 10px 24px; font-size: 13px;">Hire Me</a>
 
         <!-- Hamburger button (shown only on mobile) -->
         <button class="nav-hamburger" id="navHamburger" aria-label="Toggle menu" aria-expanded="false">
@@ -347,20 +360,18 @@
         hamburger.setAttribute('aria-expanded', isOpen);
     });
 
-    // Close menu when clicking outside
     document.addEventListener('click', (e) => {
         if (!hamburger.contains(e.target) && !mobileMenu.contains(e.target)) {
             closeMobileMenu();
         }
     });
 
-    // Close menu on resize back to desktop
     window.addEventListener('resize', () => {
         if (window.innerWidth > 768) closeMobileMenu();
     });
 </script>
 
-<!-- ──────────────── Flash Messages ──────────────── -->
+<!-- ============ Flash Messages ============ -->
 {% if messages %}
 <div style="position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 100; width: 100%; max-width: 520px; padding: 0 20px;">
     <ul class="messages-container">
@@ -371,24 +382,24 @@
 </div>
 {% endif %}
 
-<!-- ──────────────── Main Content ──────────────── -->
+<!-- ============ Main Content ============ -->
 <main>
     {% block content %}{% endblock %}
 </main>
 
-<!-- ──────────────── Footer ──────────────── -->
+<!-- ============ Footer ============ -->
 <footer style="background: #fff; border-top: 1px solid var(--border); padding: 32px 80px;">
     <div style="max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;">
-        <div class="font-display" style="font-size: 18px; font-weight: 800; color: var(--primary); letter-spacing: -0.03em;">
+        <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; font-weight: 700; color: var(--primary); letter-spacing: -0.04em;">
             {% block footer_brand %}LESTONE{% endblock %}
         </div>
-        <p style="font-size: 14px; color: var(--text-muted);">
+        <p style="font-size: 14px; font-family: 'Plus Jakarta Sans', sans-serif; color: var(--text-muted);">
             &copy; {% now "Y" %} {% block footer_name %}Lestone{% endblock %}. All rights reserved.
         </p>
         <div style="display: flex; gap: 24px;">
-            <a href="#" style="font-size: 14px; color: var(--text-muted); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">LinkedIn</a>
-            <a href="#" style="font-size: 14px; color: var(--text-muted); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">GitHub</a>
-            <a href="#" style="font-size: 14px; color: var(--text-muted); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">Email</a>
+            <a href="#" style="font-size: 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500; color: var(--text-muted); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">LinkedIn</a>
+            <a href="#" style="font-size: 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500; color: var(--text-muted); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">GitHub</a>
+            <a href="#" style="font-size: 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500; color: var(--text-muted); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">Email</a>
         </div>
     </div>
 </footer>

@@ -139,6 +139,30 @@
     text-align: left;
 }
 
+/* ---------- ELEVATOR PITCH VIDEO ---------- */
+.pitch-video-wrap {
+    margin-top: 52px;
+    position: relative;
+    width: 100%;
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 24px 64px rgba(61, 90, 255, 0.18);
+    border: 1.5px solid rgba(255,255,255,0.6);
+    background: #000;
+    aspect-ratio: 16 / 9;
+}
+
+.pitch-video-wrap iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
 /* ---------- CONTACT ---------- */
 .contact-section {
     padding-top: clamp(60px, 10vw, 120px);
@@ -165,7 +189,7 @@
 }
 
 /* ============================================================
-   TABLET  ≤ 900px
+   TABLET — 900px
    ============================================================ */
 @media (max-width: 900px) {
     .bio-grid {
@@ -188,7 +212,7 @@
 }
 
 /* ============================================================
-   MOBILE  ≤ 600px
+   MOBILE — 600px
    ============================================================ */
 @media (max-width: 600px) {
     .hero-stats {
@@ -244,7 +268,7 @@
 }
 
 /* ============================================================
-   VERY SMALL  ≤ 380px
+   VERY SMALL — 380px
    ============================================================ */
 @media (max-width: 380px) {
     .stat-pill {
@@ -254,9 +278,9 @@
 </style>
 
 
-<!-- ══════════════════════════════════════════
+<!-- ════════════════════════════════════════
      HERO SECTION
-══════════════════════════════════════════ -->
+════════════════════════════════════════ -->
 <section class="hero-section">
     <div class="section-shell" style="width: 100%;">
         <div class="hero-accent"></div>
@@ -271,7 +295,7 @@
         </p>
 
         <div class="hero-cta">
-            <a href="#" class="btn-primary">View My Work</a>
+            <a href="https://datascienceportfol.io/lestonemandieka" target="_blank" rel="noopener" class="btn-primary">View My Work</a>
             <a href="{% if profile.cv %}{{ profile.cv.url }}{% else %}#{% endif %}" class="btn-outline">Download CV</a>
         </div>
 
@@ -300,9 +324,9 @@
 </section>
 
 
-<!-- ══════════════════════════════════════════
+<!-- ════════════════════════════════════════
      BIO SECTION
-══════════════════════════════════════════ -->
+════════════════════════════════════════ -->
 <section id="bio" class="bio-section">
     <div class="section-shell">
         <div class="bio-grid">
@@ -358,9 +382,9 @@
 </section>
 
 
-<!-- ══════════════════════════════════════════
+<!-- ════════════════════════════════════════
      PORTFOLIO CTA SECTION
-══════════════════════════════════════════ -->
+════════════════════════════════════════ -->
 <section class="portfolio-cta-section">
     <div class="portfolio-cta-inner">
         <div style="max-width: 560px;">
@@ -374,7 +398,7 @@
             </p>
         </div>
         <div style="display: flex; flex-direction: column; gap: 16px; align-items: flex-start;">
-            <a href="#" class="btn-primary" style="display: inline-flex; align-items: center; gap: 10px;">
+            <a href="https://datascienceportfol.io/lestonemandieka" target="_blank" rel="noopener" class="btn-primary" style="display: inline-flex; align-items: center; gap: 10px;">
                 View Full Portfolio
                 <span class="material-symbols-outlined" style="font-size: 20px;">arrow_forward</span>
             </a>
@@ -386,9 +410,9 @@
 </section>
 
 
-<!-- ══════════════════════════════════════════
+<!-- ════════════════════════════════════════
      PITCH / WHY ME SECTION
-══════════════════════════════════════════ -->
+════════════════════════════════════════ -->
 <section id="pitch" class="pitch-section">
     <div class="pitch-inner">
         <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent);">The Elevator Pitch</span>
@@ -400,9 +424,18 @@
         <p style="font-size: clamp(16px, 2.2vw, 20px); line-height: 1.65; color: var(--text-muted); font-weight: 300; font-style: italic; max-width: 780px; margin: 0 auto;">
             "I don't just bring technical skills — I bring an understanding of
             <strong style="color: var(--primary); font-style: normal;">creative environments</strong> and
-            <strong style="color: var(--primary); font-style: normal;">what storytelling-driven organizations actually need from their data.</strong>.
+            <strong style="color: var(--primary); font-style: normal;">what storytelling-driven organizations actually need from their data.</strong>
             That combination is rare, and it means I can bridge the gap between technical teams and creative ones."
         </p>
+
+        <!-- Elevator Pitch Video -->
+        <div class="pitch-video-wrap">
+            <iframe
+                src="https://drive.google.com/file/d/1qDn1Ljs3fWkAL4WJQfYowI8YVHuEcYkN/preview"
+                allow="autoplay"
+                allowfullscreen>
+            </iframe>
+        </div>
 
         <!-- Value props -->
         <div class="pitch-cards">
@@ -426,9 +459,9 @@
 </section>
 
 
-<!-- ══════════════════════════════════════════
+<!-- ════════════════════════════════════════
      CONTACT SECTION
-══════════════════════════════════════════ -->
+════════════════════════════════════════ -->
 <section id="contact" class="contact-section">
     <div class="section-shell">
         <div class="contact-card">

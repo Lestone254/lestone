@@ -151,6 +151,9 @@ MEDIA_ROOT = BASE_DIR / 'media'  # Directory where media files are stored
 # Client project files: never served directly, only through the portal's permission-checked view.
 PRIVATE_MEDIA_ROOT = BASE_DIR / 'private_media'
 CLIENT_FILE_MAX_MB = 25
+# A milestone sent for sign-off counts as approved after this many days without a
+# reply, as the service agreement says. 0 turns that off.
+MILESTONE_AUTO_APPROVE_DAYS = int(os.environ.get('MILESTONE_AUTO_APPROVE_DAYS', '7'))
 
 # Whitenoise settings for serving static files in production
 # (STATICFILES_STORAGE was removed in Django 5.1; STORAGES replaces it)

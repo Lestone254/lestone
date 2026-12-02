@@ -1,18 +1,22 @@
 import hashlib
 import hmac
+import io
 import json
 import re
 import shutil
 import tempfile
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from unittest import mock
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core import mail
+from django.core.management import call_command
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from . import services
 from .models import (Agreement, AgreementTemplate, ChangeRequest, Client, ClientProject, Invoice, Lead, Milestone,
@@ -375,3 +379,115 @@ class AdminPagesTests(PortalTestCase):
         for url in [reverse("portal:login"), reverse("portal:reset"), reverse("start_project")]:
             self.client.logout()
             self.assertEqual(self.client.get(url).status_code, 200, url)
+
+
+class ReminderTests(PortalTestCase):
+    """The daily `client_reminders` run."""
+
+    def setUp(self):
+        super().setUp()
+        self.project.status = "active"
+        self.project.save()
+        self.today = date(2027, 1, 20)
+
+    def run_on(self, day, **kwargs):
+        from . import reminders
+        return reminders.run(today=day, **kwargs)
+
+    def submitted(self, days_ago):
+        services.submit_milestone(self.m1, self.staff)
+        Milestone.objects.filter(pk=self.m1.pk).update(
+            submitted_at=timezone.make_aware(datetime.combine(self.today - timedelta(days=days_ago), time(10))))
+        mail.outbox.clear()
+
+    def test_milestone_warned_then_approved_once(self):
+        self.submitted(5)
+        self.assertEqual(self.run_on(self.today), ["Milestone “Data model”: sign-off reminder"])
+        self.assertIn("count as approved on 22 January 2027", mail.outbox[0].body)
+        self.assertEqual(self.run_on(self.today), [])  # no repeat the same day
+
+        self.assertEqual(self.run_on(self.today + timedelta(days=2)), ["Milestone “Data model”: approved automatically"])
+        self.m1.refresh_from_db()
+        self.assertEqual(self.m1.status, "approved")
+        self.assertEqual(sorted(m.to[0] for m in mail.outbox[1:]), ["amina@example.com", settings.CONTACT_EMAIL])
+        self.assertEqual(self.run_on(self.today + timedelta(days=3)), [])
+
+    @override_settings(MILESTONE_AUTO_APPROVE_DAYS=0)
+    def test_auto_approval_can_be_turned_off(self):
+        self.submitted(30)
+        self.assertEqual(self.run_on(self.today), [])
+
+    def test_milestone_on_held_project_is_left_alone(self):
+        self.submitted(30)
+        self.project.status = "on_hold"
+        self.project.save()
+        self.assertEqual(self.run_on(self.today), [])
+
+    def test_resubmitting_restarts_the_sign_off_clock(self):
+        self.submitted(6)
+        self.run_on(self.today)
+        services.submit_milestone(self.m1, self.staff)
+        self.m1.refresh_from_db()
+        self.assertEqual(self.m1.reminders_sent, 0)
+
+    def test_invoice_reminders_follow_the_schedule_without_repeats(self):
+        inv = Invoice.objects.create(project=self.project, title="Deposit", amount=10, status="sent",
+                                     due_date=self.today)
+        self.assertEqual(self.run_on(self.today - timedelta(days=4)), [])
+        self.assertEqual(len(self.run_on(self.today - timedelta(days=3))), 1)
+        self.assertIn("due soon", mail.outbox[-1].subject)
+        self.assertEqual(self.run_on(self.today - timedelta(days=2)), [])
+        self.run_on(self.today + timedelta(days=1))
+        self.assertIn("Overdue", mail.outbox[-1].subject)
+        self.assertIn("1 day overdue", mail.outbox[-1].body)
+        # A long gap sends one reminder, not every missed one, and the last one tells me too.
+        mail.outbox.clear()
+        self.run_on(self.today + timedelta(days=20))
+        self.assertEqual(len(mail.outbox), 2)
+        inv.refresh_from_db()
+        self.assertEqual(inv.reminders_sent, 4)
+        self.assertEqual(self.run_on(self.today + timedelta(days=40)), [])
+
+    def test_paid_and_draft_invoices_are_not_chased(self):
+        Invoice.objects.create(project=self.project, title="A", amount=10, status="paid", due_date=self.today)
+        Invoice.objects.create(project=self.project, title="B", amount=10, status="draft", due_date=self.today)
+        self.assertEqual(self.run_on(self.today + timedelta(days=10)), [])
+
+    def test_unsigned_agreement_reminders(self):
+        sent = timezone.make_aware(datetime.combine(self.today, time(9)))
+        Agreement.objects.create(client=self.client_rec, title="NDA", body="x", status="sent", sent_at=sent)
+        self.assertEqual(self.run_on(self.today + timedelta(days=2)), [])
+        self.assertEqual(self.run_on(self.today + timedelta(days=3)), ["Agreement “NDA”: signature reminder"])
+        self.run_on(self.today + timedelta(days=7))
+        mail.outbox.clear()
+        self.run_on(self.today + timedelta(days=14))
+        self.assertEqual(sorted(m.to[0] for m in mail.outbox), ["amina@example.com", settings.CONTACT_EMAIL])
+        self.assertEqual(self.run_on(self.today + timedelta(days=30)), [])
+
+    def test_proposal_warned_then_flagged_as_expired(self):
+        self.project.status = "proposal"
+        self.project.proposal_valid_until = self.today
+        self.project.save()
+        services.send_proposal(self.project, self.staff)
+        mail.outbox.clear()
+        self.assertEqual(self.run_on(self.today - timedelta(days=3)), ["Proposal “Sales dashboard”: expiry reminder"])
+        self.assertEqual(self.run_on(self.today), [])
+        self.assertEqual(self.run_on(self.today + timedelta(days=1)), ["Proposal “Sales dashboard”: expired"])
+        self.assertEqual(mail.outbox[-1].to, [settings.CONTACT_EMAIL])
+        self.assertEqual(self.run_on(self.today + timedelta(days=2)), [])
+        # Sending it again with a new date starts over.
+        services.send_proposal(self.project, self.staff)
+        self.project.refresh_from_db()
+        self.assertEqual(self.project.reminders_sent, 0)
+
+    def test_dry_run_changes_nothing(self):
+        self.submitted(30)
+        self.assertEqual(len(self.run_on(self.today, dry_run=True)), 1)
+        self.m1.refresh_from_db()
+        self.assertEqual(self.m1.status, "submitted")
+        self.assertEqual(mail.outbox, [])
+
+    def test_command_runs(self):
+        out = io.StringIO()
+        call_command("client_reminders", "--dry-run", stdout=out)
+        self.assertIn("[dry run] 0 actions.", out.getvalue())

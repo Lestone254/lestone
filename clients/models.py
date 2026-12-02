@@ -121,6 +121,7 @@ class ClientProject(models.Model):
     currency = models.CharField(max_length=3, default="KES")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    reminders_sent = models.PositiveSmallIntegerField(default=0, editable=False)
 
     class Meta:
         ordering = ["-created_at"]
@@ -201,6 +202,7 @@ class Milestone(models.Model):
     submitted_at = models.DateTimeField(null=True, blank=True)
     approved_at = models.DateTimeField(null=True, blank=True)
     approved_by_name = models.CharField(max_length=160, blank=True)
+    reminders_sent = models.PositiveSmallIntegerField(default=0, editable=False)
     change_request = models.ForeignKey(ChangeRequest, null=True, blank=True, on_delete=models.SET_NULL,
                                        related_name="milestones")
 
@@ -271,6 +273,7 @@ class Invoice(models.Model):
     issued_at = models.DateTimeField(null=True, blank=True)
     due_date = models.DateField(null=True, blank=True)
     paid_at = models.DateTimeField(null=True, blank=True)
+    reminders_sent = models.PositiveSmallIntegerField(default=0, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -367,6 +370,7 @@ class Agreement(models.Model):
     signer_user_agent = models.CharField(max_length=300, blank=True)
     body_hash = models.CharField(max_length=64, blank=True,
                                  help_text="SHA-256 of the exact text that was signed.")
+    reminders_sent = models.PositiveSmallIntegerField(default=0, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

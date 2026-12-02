@@ -122,7 +122,8 @@ def send_invite(client):
 
 def send_proposal(project, actor):
     project.proposal_sent_at = timezone.now()
-    project.save(update_fields=["proposal_sent_at"])
+    project.reminders_sent = 0
+    project.save(update_fields=["proposal_sent_at", "reminders_sent"])
     log(project, actor, "Proposal sent to the client")
     total = f"{project.currency} {project.total:,.2f}"
     notify_client(project.client, f"Proposal: {project.title}",
@@ -147,7 +148,8 @@ def accept_proposal(project, name, ip, user):
 def submit_milestone(milestone, actor):
     milestone.status = "submitted"
     milestone.submitted_at = timezone.now()
-    milestone.save(update_fields=["status", "submitted_at"])
+    milestone.reminders_sent = 0
+    milestone.save(update_fields=["status", "submitted_at", "reminders_sent"])
     project = milestone.project
     log(project, actor, f"Milestone “{milestone.title}” sent for sign-off")
     notify_client(project.client, f"Ready for sign-off: {milestone.title}",

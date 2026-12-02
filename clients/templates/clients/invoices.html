@@ -1,0 +1,23 @@
+{% extends "clients/portal_base.html" %}
+{% load client_tags %}
+{% block title %}Invoices{% endblock %}
+{% block content %}
+<h1>Invoices</h1>
+<div class="card table-wrap" style="margin-top: 20px;">
+    <table class="table">
+        <thead><tr><th>Invoice</th><th class="hide-sm">Project</th><th>Amount</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for inv in invoices %}
+        <tr>
+            <td><a class="link" href="{% url 'portal:invoice' inv.pk %}">{{ inv.number }}</a><p class="muted small">{{ inv.title }}</p></td>
+            <td class="hide-sm">{{ inv.project.title }}</td>
+            <td style="white-space: nowrap;">{{ inv.amount|money:inv.currency }}</td>
+            <td>{% status_badge inv %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="muted" style="text-align: center; padding: 40px;">No invoices yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

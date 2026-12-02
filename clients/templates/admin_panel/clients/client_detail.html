@@ -1,0 +1,108 @@
+{% extends "admin_panel/base.html" %}
+{% load client_tags %}
+{% block title %}{{ client.name }}{% endblock %}
+{% block page_title %}{{ client.name }}{% if client.company %} · {{ client.company }}{% endif %}{% endblock %}
+{% block page_subtitle %}Client since {{ client.created_at|date:"j M Y" }}{% endblock %}
+
+{% block content %}
+<div class="grid" style="grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); align-items: start;" id="client-grid">
+    <div class="stack">
+        <section class="card">
+            <div class="card-head">
+                <h3>Projects</h3>
+                <a class="btn btn-primary" href="{% url 'admin_panel:client_project_create' client.pk %}"><span class="material-symbols-outlined" aria-hidden="true">add</span>New project / proposal</a>
+            </div>
+            <div class="list">
+                {% for p in projects %}
+                <a class="list-item" href="{% url 'admin_panel:client_project' p.pk %}">
+                    <div class="row spread"><strong class="truncate">{{ p.title }}</strong>{% status_badge p %}</div>
+                    <div class="row" style="margin-top: 8px; flex-wrap: nowrap;">
+                        <div class="progress" style="flex: 1;"><span style="width: {{ p.progress }}%;"></span></div>
+                        <span class="muted small" style="white-space: nowrap;">{{ p.progress }}% · {{ p.total|money:p.currency }}</span>
+                    </div>
+                </a>
+                {% empty %}
+                <p class="muted" style="padding: 24px; text-align: center;">No projects yet. Start with a proposal: add milestones and prices, then send it for the client to accept.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-head">
+                <h3>Agreements</h3>
+                <a class="btn btn-light" href="{% url 'admin_panel:agreement_create' client.pk %}"><span class="material-symbols-outlined" aria-hidden="true">contract_edit</span>New agreement / NDA</a>
+            </div>
+            <div class="list">
+                {% for a in agreements %}
+                <a class="list-item" href="{% url 'admin_panel:agreement_edit' a.pk %}">
+                    <div class="row spread"><strong class="truncate">{{ a.title }}</strong>{% status_badge a %}</div>
+                    <p class="muted small">{{ a.get_kind_display }}{% if a.project %} · {{ a.project.title }}{% endif %}{% if a.signed_at %} · signed {{ a.signed_at|date:"d M Y" }} by {{ a.signer_name }}{% endif %}</p>
+                </a>
+                {% empty %}
+                <p class="muted" style="padding: 24px; text-align: center;">No agreements yet.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-head"><h3>Invoices</h3></div>
+            <div class="list">
+                {% for inv in invoices %}
+                <a class="list-item" href="{% url 'admin_panel:invoice_edit' inv.pk %}">
+                    <div class="row spread"><strong class="truncate">{{ inv.number }} · {{ inv.title }}</strong>{% status_badge inv %}</div>
+                    <p class="muted small">{{ inv.amount|money:inv.currency }} · {{ inv.project.title }}{% if inv.due_date %} · due {{ inv.due_date|date:"d M Y" }}{% endif %}</p>
+                </a>
+                {% empty %}
+                <p class="muted" style="padding: 24px; text-align: center;">No invoices yet. Create them from a project's milestones.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        {% if reviews %}
+        <section class="card">
+            <div class="card-head"><h3>Reviews</h3><a class="link small" href="{% url 'admin_panel:reviews' %}">Manage →</a></div>
+            <div class="list">
+                {% for r in reviews %}<div class="list-item"><span class="stars">{{ r.stars }}</span> <strong>{{ r.title }}</strong><p class="muted small pre">{{ r.body|truncatechars:200 }}</p></div>{% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </div>
+
+    <div class="stack">
+        <section class="card card-pad">
+            <h3 class="section-label">Contact</h3>
+            <dl class="kv">
+                <dt>Email</dt><dd><a class="link" href="mailto:{{ client.email }}">{{ client.email }}</a></dd>
+                {% if client.phone %}<dt>Phone</dt><dd>{{ client.phone }}</dd>{% endif %}
+                {% if client.company %}<dt>Company</dt><dd>{{ client.company }}</dd>{% endif %}
+            </dl>
+            {% if client.notes %}<p class="muted small pre" style="margin-top: 14px;">{{ client.notes }}</p>{% endif %}
+            <a class="btn btn-light" style="margin-top: 16px;" href="{% url 'admin_panel:client_edit' client.pk %}">Edit details</a>
+        </section>
+
+        <section class="card card-pad">
+            <h3 class="section-label">Client portal</h3>
+            {% if not client.user %}
+            <p class="muted">Not invited yet. The invite lets them choose a password and sign in at /client/.</p>
+            {% elif not client.user.is_active %}
+            <p><span class="badge tone-red">Access off</span></p>
+            {% elif client.user.last_login %}
+            <p><span class="badge tone-green">Active</span> <span class="muted small">last signed in {{ client.user.last_login|date:"d M Y, H:i" }}</span></p>
+            {% else %}
+            <p><span class="badge tone-amber">Invited</span> <span class="muted small">{{ client.invited_at|date:"d M Y, H:i" }}, not signed in yet</span></p>
+            {% endif %}
+            <form method="post" action="{% url 'admin_panel:client_action' client.pk %}" class="row" style="margin-top: 14px;">
+                {% csrf_token %}
+                <button class="btn btn-primary" name="action" value="invite">{% if client.user %}Resend sign-in link{% else %}Send invite{% endif %}</button>
+                {% if client.user %}<button class="btn btn-light" name="action" value="disable">{% if client.user.is_active %}Turn off access{% else %}Restore access{% endif %}</button>{% endif %}
+            </form>
+        </section>
+
+        <form method="post" action="{% url 'admin_panel:client_action' client.pk %}" class="no-print">
+            {% csrf_token %}
+            <button class="btn btn-danger" name="action" value="delete" data-confirm="Delete {{ client.name }} and all their projects, invoices, agreements and files? This can't be undone.">Delete client</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block extra_head %}<style>@media (max-width: 960px) { #client-grid { grid-template-columns: 1fr !important; } }</style>{% endblock %}

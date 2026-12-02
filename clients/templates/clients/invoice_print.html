@@ -1,0 +1,11 @@
+{% extends "admin_panel/base.html" %}
+{% block title %}{{ invoice.number }}{% endblock %}
+{% block page_title %}Invoice {{ invoice.number }}{% endblock %}
+{% block page_subtitle %}As the client sees it{% endblock %}
+{% block content %}
+<div class="row no-print" style="margin-bottom: 16px;">
+    <a class="btn btn-light" href="{% url 'admin_panel:client_project' invoice.project.pk %}#invoices">← {{ invoice.project.title }}</a>
+    <button class="btn btn-light" onclick="window.print()"><span class="material-symbols-outlined" aria-hidden="true">print</span>Print / save as PDF</button>
+</div>
+{% include "clients/partials/invoice_doc.html" %}
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "admin_panel/base.html" %}
+{% load client_tags %}
+{% block title %}Invoices{% endblock %}
+{% block page_title %}Invoices{% endblock %}
+{% block page_subtitle %}Across all clients. Create invoices from a project's milestones.{% endblock %}
+
+{% block content %}
+<div class="card card-pad" style="margin-bottom: 20px;">
+    <div class="tabs">
+        {% for key, label, n in tabs %}<a href="?show={{ key }}" class="tab {% if show == key %}on{% endif %}">{{ label }} <span class="small">({{ n }})</span></a>{% endfor %}
+    </div>
+</div>
+<div class="card table-wrap">
+    <table class="table">
+        <thead><tr><th>Invoice</th><th class="hide-md">Client</th><th>Amount</th><th>Status</th><th class="hide-sm">Due</th></tr></thead>
+        <tbody>
+        {% for inv in page %}
+        <tr>
+            <td style="max-width: 0; width: 45%;"><a class="link truncate" style="display: block;" href="{% url 'admin_panel:invoice_edit' inv.pk %}">{{ inv.number }} · {{ inv.title }}</a>
+                <span class="muted small truncate" style="display: block;">{{ inv.project.title }}</span></td>
+            <td class="hide-md">{{ inv.project.client.name }}</td>
+            <td style="white-space: nowrap;">{{ inv.amount|money:inv.currency }}</td>
+            <td>{% status_badge inv %}</td>
+            <td class="hide-sm muted" style="white-space: nowrap;">{{ inv.due_date|date:"j M Y"|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="muted" style="text-align: center; padding: 40px;">No invoices here.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include "admin_panel/partials/pager.html" %}
+{% endblock %}

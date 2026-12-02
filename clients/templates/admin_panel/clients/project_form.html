@@ -1,0 +1,58 @@
+{% extends "admin_panel/base.html" %}
+{% block title %}{% if project %}Edit project{% else %}New project{% endif %}{% endblock %}
+{% block page_title %}{% if project %}{{ project.title }}{% else %}New project for {{ client.name }}{% endif %}{% endblock %}
+{% block page_subtitle %}Milestones with prices make up the proposal the client accepts{% endblock %}
+
+{% block content %}
+<form method="post" novalidate>
+    {% csrf_token %}
+    {% if formset.non_form_errors %}<div class="alert alert-error">{{ formset.non_form_errors|join:" " }}</div>{% endif %}
+    <div class="grid" style="grid-template-columns: minmax(0, 3fr) minmax(260px, 2fr); align-items: start;" id="project-grid">
+        <div class="stack">
+            <section class="card card-pad">
+                {% include "admin_panel/partials/field.html" with field=form.title %}
+                {% include "admin_panel/partials/field.html" with field=form.summary %}
+                {% include "admin_panel/partials/field.html" with field=form.proposal %}
+            </section>
+
+            <section class="card card-pad">
+                <div class="row spread" style="margin-bottom: 12px;">
+                    <h3 class="section-label" style="margin: 0;">Milestones</h3>
+                    <button type="button" class="btn btn-light" onclick="addMilestone()"><span class="material-symbols-outlined" aria-hidden="true">add</span>Add milestone</button>
+                </div>
+                {{ formset.management_form }}
+                <div id="milestones" class="stack">
+                    {% for mf in formset %}
+                    {% include "admin_panel/clients/milestone_row.html" with mf=mf %}
+                    {% endfor %}
+                </div>
+                <template id="milestone-template">{% include "admin_panel/clients/milestone_row.html" with mf=formset.empty_form %}</template>
+            </section>
+        </div>
+
+        <section class="card card-pad">
+            <h3 class="section-label">Status &amp; dates</h3>
+            {% include "admin_panel/partials/field.html" with field=form.status %}
+            {% include "admin_panel/partials/field.html" with field=form.proposal_valid_until %}
+            {% include "admin_panel/partials/field.html" with field=form.start_date %}
+            {% include "admin_panel/partials/field.html" with field=form.due_date %}
+            {% include "admin_panel/partials/field.html" with field=form.currency %}
+            <div class="row" style="margin-top: 24px;">
+                <button class="btn btn-primary">Save project</button>
+                <a class="btn btn-light" href="{% if project %}{% url 'admin_panel:client_project' project.pk %}{% else %}{% url 'admin_panel:client_detail' client.pk %}{% endif %}">Cancel</a>
+            </div>
+        </section>
+    </div>
+</form>
+{% endblock %}
+{% block extra_head %}<style>@media (max-width: 960px) { #project-grid { grid-template-columns: 1fr !important; } } .ms-row .grid { gap: 12px; } .ms-row .field + .field { margin-top: 0; } @media (max-width: 480px) { .ms-row .grid { grid-template-columns: 1fr 1fr !important; } }</style>{% endblock %}
+{% block extra_js %}
+<script>
+    function addMilestone() {
+        const total = document.getElementById('id_m-TOTAL_FORMS');
+        const html = document.getElementById('milestone-template').innerHTML.replace(/__prefix__/g, total.value);
+        document.getElementById('milestones').insertAdjacentHTML('beforeend', html);
+        total.value = Number(total.value) + 1;
+    }
+</script>
+{% endblock %}

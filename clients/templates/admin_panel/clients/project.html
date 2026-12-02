@@ -1,0 +1,215 @@
+{% extends "admin_panel/base.html" %}
+{% load client_tags %}
+{% block title %}{{ project.title }}{% endblock %}
+{% block page_title %}{{ project.title }}{% endblock %}
+{% block page_subtitle %}{{ client }} · {{ project.get_status_display }}{% endblock %}
+
+{% block content %}
+<nav class="anchor-nav" aria-label="Sections">
+    <a class="tab" href="#milestones">Milestones</a><a class="tab" href="#invoices">Invoices</a>
+    <a class="tab" href="#agreements">Agreements</a><a class="tab" href="#changes">Changes{% for c in change_requests %}{% if c.status == "requested" %} •{% endif %}{% endfor %}</a>
+    <a class="tab" href="#files">Files</a><a class="tab" href="#discussion">Discussion</a><a class="tab" href="#activity">Activity</a>
+</nav>
+
+<section class="card card-pad" style="margin: 12px 0 20px;">
+    <div class="row spread" style="align-items: flex-start;">
+        <div style="min-width: 0; flex: 1;">
+            <p class="muted small"><a class="link" href="{% url 'admin_panel:client_detail' client.pk %}">← {{ client }}</a></p>
+            {% if project.summary %}<p style="margin-top: 6px;">{{ project.summary }}</p>{% endif %}
+            <div class="row" style="margin-top: 14px; flex-wrap: nowrap; max-width: 520px;">
+                <div class="progress" style="flex: 1;"><span style="width: {{ project.progress }}%;"></span></div>
+                <span class="small muted" style="white-space: nowrap;">{{ project.progress }}% approved</span>
+            </div>
+        </div>
+        <div class="row">
+            {% status_badge project %}
+            <a class="btn btn-light" href="{% url 'admin_panel:client_project_edit' project.pk %}"><span class="material-symbols-outlined" aria-hidden="true">edit</span>Edit project &amp; milestones</a>
+        </div>
+    </div>
+    <div class="grid grid-4" style="margin-top: 20px;">
+        <div><p class="muted small">Total</p><p style="font-weight: 800; font-size: 18px;">{{ project.total|money:project.currency }}</p></div>
+        <div><p class="muted small">Paid</p><p style="font-weight: 800; font-size: 18px; color: var(--green);">{{ project.paid|money:project.currency }}</p></div>
+        <div><p class="muted small">Balance</p><p style="font-weight: 800; font-size: 18px;">{{ project.balance|money:project.currency }}</p></div>
+        <div><p class="muted small">Deadline</p><p style="font-weight: 800; font-size: 18px;">{{ project.due_date|date:"d M Y"|default:"—" }}</p></div>
+    </div>
+
+    {% if project.status == "proposal" %}
+    <div class="alert {% if project.proposal_sent_at %}alert-info{% else %}alert-success{% endif %}" style="margin: 20px 0 0;">
+        {% if project.proposal_sent_at %}
+        Proposal sent {{ project.proposal_sent_at|date:"d M Y, H:i" }}. Waiting for {{ client.name }} to accept it.
+        {% else %}
+        This is a draft proposal; the client can't see it yet. Check the milestones and prices, then send it.
+        {% endif %}
+        <form method="post" action="{% url 'admin_panel:client_project_action' project.pk %}" style="margin-top: 10px;">{% csrf_token %}
+            <button class="btn btn-primary" name="action" value="send_proposal">{% if project.proposal_sent_at %}Send again{% else %}Send proposal to client{% endif %}</button>
+        </form>
+    </div>
+    {% elif project.accepted_at %}
+    <p class="muted small" style="margin-top: 16px;"><span class="material-symbols-outlined" style="font-size: 16px; color: var(--green);" aria-hidden="true">verified</span>
+        Proposal accepted by <strong>{{ project.accepted_name }}</strong> on {{ project.accepted_at|date:"d M Y, H:i" }} (IP {{ project.accepted_ip|default:"—" }}).</p>
+    {% endif %}
+
+    <form method="post" action="{% url 'admin_panel:client_project_action' project.pk %}" class="row" style="margin-top: 16px;">{% csrf_token %}
+        <input type="hidden" name="action" value="status">
+        <label class="small muted" for="status">Status</label>
+        <select class="input" id="status" name="status" style="width: auto;">
+            {% for key, label in statuses %}<option value="{{ key }}" {% if project.status == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-light">Update</button>
+        <span class="muted small">Marking it completed asks the client for a review.</span>
+    </form>
+</section>
+
+<section class="card" id="milestones" style="margin-bottom: 20px;">
+    <div class="card-head"><h3>Milestones</h3><a class="link small" href="{% url 'admin_panel:client_project_edit' project.pk %}">Add or change →</a></div>
+    <div class="list">
+        {% for m in milestones %}
+        <div class="list-item">
+            <div class="row spread">
+                <div style="min-width: 0;"><strong>{{ forloop.counter }}. {{ m.title }}</strong>
+                    <p class="muted small">{{ m.amount|money:project.currency }}{% if m.due_date %} · due {{ m.due_date|date:"d M Y" }}{% endif %}{% if m.change_request %} · from change request{% endif %}{% if m.approved_at %} · approved {{ m.approved_at|date:"d M" }} by {{ m.approved_by_name }}{% endif %}</p></div>
+                <div class="row">
+                    {% status_badge m %}
+                    <form method="post" action="{% url 'admin_panel:milestone_action' m.pk %}" class="row" style="gap: 6px;">{% csrf_token %}
+                        {% if m.status == "pending" %}<button class="btn btn-light" name="action" value="start">Start</button>{% endif %}
+                        {% if m.status == "in_progress" or m.status == "revision" or m.status == "pending" %}<button class="btn btn-primary" name="action" value="submit">Send for sign-off</button>{% endif %}
+                        {% if m.status == "approved" or m.status == "submitted" %}<button class="btn btn-light" name="action" value="reopen">Reopen</button>{% endif %}
+                        {% if m.amount and not m.invoices.exists %}<button class="btn btn-light" name="action" value="invoice">Invoice it</button>{% endif %}
+                    </form>
+                </div>
+            </div>
+            {% if m.description %}<p class="muted small pre" style="margin-top: 6px;">{{ m.description }}</p>{% endif %}
+        </div>
+        {% empty %}
+        <p class="muted" style="padding: 24px; text-align: center;">No milestones yet.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="card" id="invoices" style="margin-bottom: 20px;">
+    <div class="card-head"><h3>Invoices</h3><a class="btn btn-light" href="{% url 'admin_panel:invoice_create' project.pk %}"><span class="material-symbols-outlined" aria-hidden="true">add</span>New invoice</a></div>
+    <div class="list">
+        {% for inv in invoices %}
+        <div class="list-item">
+            <div class="row spread">
+                <div style="min-width: 0;"><a class="link" href="{% url 'admin_panel:invoice_edit' inv.pk %}">{{ inv.number }}</a> · {{ inv.title }}
+                    <p class="muted small">{{ inv.amount|money:inv.currency }}{% if inv.due_date %} · due {{ inv.due_date|date:"d M Y" }}{% endif %}{% if inv.paid_at %} · paid {{ inv.paid_at|date:"d M Y" }}{% endif %}</p></div>
+                <div class="row">
+                    {% status_badge inv %}
+                    <a class="btn-icon" href="{% url 'admin_panel:invoice_view' inv.pk %}" title="View / print" aria-label="View {{ inv.number }}"><span class="material-symbols-outlined">print</span></a>
+                    <form method="post" action="{% url 'admin_panel:invoice_action' inv.pk %}" class="row" style="gap: 6px;">{% csrf_token %}
+                        {% if inv.status == "draft" %}<button class="btn btn-primary" name="action" value="send">Send</button>{% endif %}
+                        {% if inv.status == "sent" %}<button class="btn btn-light" name="action" value="remind">Remind</button>{% endif %}
+                    </form>
+                </div>
+            </div>
+            {% if inv.status == "draft" or inv.status == "sent" %}
+            <details class="box" style="margin-top: 8px;"><summary class="small link">Record a payment made outside Paystack…</summary>
+                <form method="post" action="{% url 'admin_panel:invoice_action' inv.pk %}" class="row" style="margin-top: 10px;">{% csrf_token %}
+                    <input type="hidden" name="action" value="paid">
+                    <select class="input" name="method" style="width: auto;" aria-label="Method">{% for v, l in payment_form.fields.method.choices %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+                    <input class="input" name="reference" placeholder="Reference, e.g. M-Pesa code" style="flex: 1; min-width: 10rem;" maxlength="100" aria-label="Reference">
+                    <button class="btn btn-primary" data-confirm="Mark {{ inv.number }} as paid and email the client a receipt?">Mark paid</button>
+                    <button class="btn btn-danger" name="action" value="cancel" formnovalidate data-confirm="Cancel {{ inv.number }}?">Cancel invoice</button>
+                </form>
+            </details>
+            {% endif %}
+        </div>
+        {% empty %}
+        <p class="muted" style="padding: 24px; text-align: center;">No invoices yet. Use “Invoice it” on a milestone.</p>
+        {% endfor %}
+    </div>
+    {% if not online %}<p class="muted small" style="padding: 0 20px 16px;">Online payment is off until the Paystack keys are set, so clients see your payment instructions instead.</p>{% endif %}
+</section>
+
+<section class="card" id="agreements" style="margin-bottom: 20px;">
+    <div class="card-head"><h3>Agreements</h3><a class="btn btn-light" href="{% url 'admin_panel:agreement_create' client.pk %}?project={{ project.pk }}"><span class="material-symbols-outlined" aria-hidden="true">contract_edit</span>New agreement</a></div>
+    <div class="list">
+        {% for a in agreements %}
+        <a class="list-item" href="{% url 'admin_panel:agreement_edit' a.pk %}">
+            <div class="row spread"><strong class="truncate">{{ a.title }}</strong>{% status_badge a %}</div>
+            <p class="muted small">{{ a.get_kind_display }}{% if a.signed_at %} · signed {{ a.signed_at|date:"d M Y, H:i" }} by {{ a.signer_name }}{% endif %}</p>
+        </a>
+        {% empty %}
+        <p class="muted" style="padding: 24px; text-align: center;">No agreements for this project yet.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="card" id="changes" style="margin-bottom: 20px;">
+    <div class="card-head"><h3>Change requests</h3></div>
+    <div class="list">
+        {% for cr in change_requests %}
+        <div class="list-item">
+            <div class="row spread"><strong>{{ cr.title }}</strong>{% status_badge cr %}</div>
+            <p class="small pre" style="margin-top: 4px;">{{ cr.description }}</p>
+            <p class="muted small" style="margin-top: 4px;">Asked {{ cr.created_at|date:"d M Y" }}{% if cr.quote_amount is not None %} · quoted {{ cr.quote_amount|money:project.currency }}, +{{ cr.extra_days }} days{% endif %}{% if cr.agreement %} · <a class="link" href="{% url 'admin_panel:agreement_edit' cr.agreement.pk %}">signed extension</a>{% endif %}</p>
+            {% if cr.status == "requested" or cr.status == "quoted" %}
+            <form method="post" action="{% url 'admin_panel:change_request_action' cr.pk %}" class="row" style="margin-top: 10px;">{% csrf_token %}
+                <input class="input" type="number" name="amount" step="0.01" min="0" placeholder="Price" value="{{ cr.quote_amount|default_if_none:'' }}" style="width: 9rem;" required aria-label="Price">
+                <input class="input" type="number" name="extra_days" min="0" value="{{ cr.extra_days }}" style="width: 6rem;" aria-label="Extra days" title="Extra days">
+                <input class="input" name="note" placeholder="Note to the client (optional)" value="{{ cr.quote_note }}" style="flex: 1; min-width: 10rem;" aria-label="Note">
+                <button class="btn btn-primary" name="action" value="quote">{% if cr.status == "quoted" %}Update quote{% else %}Send quote{% endif %}</button>
+                <button class="btn btn-danger" name="action" value="decline" formnovalidate data-confirm="Decline this change request?">Decline</button>
+            </form>
+            {% endif %}
+        </div>
+        {% empty %}
+        <p class="muted" style="padding: 24px; text-align: center;">No change requests. Clients ask for extra work or more time from their portal.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="card" id="files" style="margin-bottom: 20px;">
+    <div class="card-head"><h3>Files</h3></div>
+    <form method="post" enctype="multipart/form-data" action="{% url 'admin_panel:client_project_action' project.pk %}" class="row" style="padding: 16px 20px; border-bottom: 1px solid var(--line);">{% csrf_token %}
+        <input type="hidden" name="action" value="upload">
+        <input type="file" name="file" required aria-label="File">
+        <select class="input" name="milestone" style="width: auto;" aria-label="Milestone"><option value="">No milestone</option>{% for m in milestones %}<option value="{{ m.pk }}">{{ m.title }}</option>{% endfor %}</select>
+        <input class="input" name="note" placeholder="Note (optional)" maxlength="300" style="flex: 1; min-width: 10rem;" aria-label="Note">
+        <button class="btn btn-primary">Share with client</button>
+    </form>
+    <div class="list">
+        {% for f in files %}
+        <div class="list-item row spread">
+            <div style="min-width: 0;"><a class="link" href="{% url 'portal:download' f.pk %}">{{ f.name }}</a>
+                <p class="muted small">{{ f.size|filesize }} · {% if f.from_client %}from client{% else %}from you{% endif %} · {{ f.created_at|date:"d M Y" }}{% if f.milestone %} · {{ f.milestone.title }}{% endif %}{% if f.note %} — {{ f.note }}{% endif %}</p></div>
+            <form method="post" action="{% url 'admin_panel:client_project_action' project.pk %}">{% csrf_token %}<input type="hidden" name="file" value="{{ f.pk }}">
+                <button class="btn-icon" name="action" value="delete_file" aria-label="Delete {{ f.name }}" data-confirm="Delete {{ f.name }}?"><span class="material-symbols-outlined">delete</span></button></form>
+        </div>
+        {% empty %}
+        <p class="muted" style="padding: 24px; text-align: center;">No files yet.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="card card-pad" id="discussion" style="margin-bottom: 20px;">
+    <h3 class="section-label">Discussion</h3>
+    {% for c in comments %}
+    <div class="msg {% if not c.from_client %}mine{% endif %}">
+        <p class="small muted">{% if c.from_client %}{{ client.name }}{% else %}You{% endif %} · {{ c.created_at|date:"d M, H:i" }}{% if c.milestone %} · {{ c.milestone.title }}{% endif %}</p>
+        <p class="pre">{{ c.body }}</p>
+    </div>
+    {% empty %}
+    <p class="muted">No messages yet.</p>
+    {% endfor %}
+    <form method="post" action="{% url 'admin_panel:client_project_action' project.pk %}" style="margin-top: 16px;">{% csrf_token %}
+        <input type="hidden" name="action" value="comment">
+        <div class="field"><label for="c-body">Message to {{ client.name }}</label><textarea id="c-body" name="body" rows="3" required maxlength="5000"></textarea>
+            <p class="help">They get it by email and in their portal.</p></div>
+        <button class="btn btn-primary" style="margin-top: 10px;">Send</button>
+    </form>
+</section>
+
+<section class="card card-pad" id="activity" style="margin-bottom: 20px;">
+    <h3 class="section-label">Activity</h3>
+    <ul class="timeline">
+        {% for a in activity %}<li>{{ a.text }} <span class="muted">· {{ a.created_at|date:"d M Y, H:i" }}{% if a.actor %} · {% if a.actor.is_staff %}you{% else %}client{% endif %}{% endif %}</span></li>
+        {% empty %}<li class="muted">Nothing yet.</li>{% endfor %}
+    </ul>
+</section>
+
+<form method="post" action="{% url 'admin_panel:client_project_action' project.pk %}">{% csrf_token %}
+    <button class="btn btn-danger" name="action" value="delete" data-confirm="Delete “{{ project.title }}” with its milestones, invoices, files and discussion? This can't be undone.">Delete project</button>
+</form>
+{% endblock %}

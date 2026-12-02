@@ -209,11 +209,11 @@
         .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         .form-grid .full { grid-column: 1 / -1; }
         .form-field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: inherit; }
-        .form-field input, .form-field textarea {
+        .form-field input, .form-field textarea, .form-field select {
             width: 100%; font: inherit; font-size: 15px; padding: 12px 14px; border-radius: 8px;
             border: 1.5px solid var(--border); background: #fff; color: var(--text-base);
         }
-        .form-field input:focus, .form-field textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(61, 90, 255, 0.15); }
+        .form-field input:focus, .form-field textarea:focus, .form-field select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(61, 90, 255, 0.15); }
         .form-error { font-size: 13px; color: #b91c1c; margin-top: 4px; }
         .hp-field { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
         @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
@@ -374,7 +374,7 @@
         </div>
 
         <!-- Desktop CTA (hidden on mobile via CSS) -->
-        <a href="{% url 'home' %}#contact" class="btn-primary nav-hire-btn" style="padding: 10px 24px; font-size: 13px;">Hire Me</a>
+        <a href="{% url 'start_project' %}" class="btn-primary nav-hire-btn" style="padding: 10px 24px; font-size: 13px;">Hire Me</a>
 
         <!-- Hamburger button (shown only on mobile) -->
         <button class="nav-hamburger" id="navHamburger" aria-label="Toggle menu" aria-expanded="false">
@@ -391,7 +391,8 @@
         <a class="nav-mobile-link" href="{% url 'post_list' %}"    onclick="closeMobileMenu()">Blog</a>
         <a class="nav-mobile-link" href="{% url 'home' %}#contact" onclick="closeMobileMenu()">Contact</a>
         <div class="nav-mobile-divider"></div>
-        <a href="{% url 'home' %}#contact" class="btn-primary nav-mobile-hire" onclick="closeMobileMenu()">Hire Me</a>
+        <a href="{% url 'start_project' %}" class="btn-primary nav-mobile-hire" onclick="closeMobileMenu()">Hire Me</a>
+        <a class="nav-mobile-link" href="{% url 'portal:login' %}" onclick="closeMobileMenu()">Client login</a>
     </div>
 </header>
 
@@ -450,7 +451,8 @@
         <div style="display: flex; gap: 24px;">
             <a href="https://www.linkedin.com/in/lestone-mandieka" target="_blank" rel="noopener" style="font-size: 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500; color: var(--text-muted); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">LinkedIn</a>
             <a href="https://github.com/Lestone254" target="_blank" rel="noopener" style="font-size: 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500; color: var(--text-muted); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">GitHub</a>
-            <a href="mailto:lestone@mandieka.co.ke" style="font-size: 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500; color: var(--text-muted); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">Email</a>
+<a href="{% url 'portal:login' %}" style="font-size: 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500; color: var(--text-muted); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">Client login</a>
+                        <a href="mailto:lestone@mandieka.co.ke" style="font-size: 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500; color: var(--text-muted); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">Email</a>
         </div>
     </div>
 </footer>

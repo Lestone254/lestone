@@ -1,0 +1,199 @@
+{% extends "clients/portal_base.html" %}
+{% load client_tags markdown_tags %}
+{% block title %}{{ project.title }}{% endblock %}
+{% block content %}
+<p class="small"><a class="link" href="{% url 'portal:dashboard' %}">← All projects</a></p>
+<div class="row spread" style="margin-top: 8px;"><h1>{{ project.title }}</h1>{% status_badge project %}</div>
+{% if project.summary %}<p class="muted" style="margin-top: 4px;">{{ project.summary }}</p>{% endif %}
+
+<section class="card card-pad" style="margin-top: 20px;">
+    <div class="row" style="flex-wrap: nowrap;">
+        <div class="progress" style="flex: 1;"><span style="width: {{ project.progress }}%;"></span></div>
+        <span class="small muted" style="white-space: nowrap;">{{ project.progress }}% of milestones approved</span>
+    </div>
+    <div class="grid grid-4" style="margin-top: 18px;">
+        <div><p class="muted small">Project total</p><p style="font-weight: 800; font-size: 18px;">{{ project.total|money:project.currency }}</p></div>
+        <div><p class="muted small">Paid</p><p style="font-weight: 800; font-size: 18px; color: var(--green);">{{ project.paid|money:project.currency }}</p></div>
+        <div><p class="muted small">Started</p><p style="font-weight: 800; font-size: 18px;">{{ project.start_date|date:"d M Y"|default:"—" }}</p></div>
+        <div><p class="muted small">Deadline</p><p style="font-weight: 800; font-size: 18px;">{{ project.due_date|date:"d M Y"|default:"—" }}</p></div>
+    </div>
+</section>
+
+{% if project.status == "completed" and not review %}
+<section class="alert alert-success" style="margin-top: 20px;">
+    <strong>This project is complete — thank you!</strong> Would you share a short review of working together?
+    <a class="btn btn-primary" style="margin-left: 8px;" href="{% url 'portal:review' project.pk %}"><span class="material-symbols-outlined" aria-hidden="true">star</span>Write a review</a>
+</section>
+{% endif %}
+
+<nav class="anchor-nav" aria-label="Sections" style="margin-top: 16px;">
+    {% if project.status == "proposal" %}<a class="tab" href="#proposal">Proposal</a>{% endif %}
+    <a class="tab" href="#milestones">Milestones</a><a class="tab" href="#invoices">Invoices</a><a class="tab" href="#agreements">Agreements</a>
+    <a class="tab" href="#changes">Changes</a><a class="tab" href="#files">Files</a><a class="tab" href="#discussion">Messages</a>
+</nav>
+
+{% if project.status == "proposal" %}
+<section class="card card-pad" id="proposal" style="margin-top: 12px; border-color: #c4b5fd;">
+    <h2 style="font-size: 18px;">Proposal</h2>
+    <p class="muted small">Sent {{ project.proposal_sent_at|date:"d M Y" }}{% if project.proposal_valid_until %} · valid until {{ project.proposal_valid_until|date:"d M Y" }}{% endif %}</p>
+    {% if project.proposal %}<div class="doc" style="margin-top: 16px;">{{ project.proposal|markdown }}</div>{% endif %}
+    <div class="table-wrap" style="margin-top: 20px;">
+        <table class="table">
+            <thead><tr><th>Milestone</th><th class="hide-sm">Due</th><th style="text-align: right;">Price</th></tr></thead>
+            <tbody>
+            {% for m in milestones %}<tr><td><strong>{{ m.title }}</strong>{% if m.description %}<p class="muted small pre">{{ m.description }}</p>{% endif %}</td><td class="hide-sm muted" style="white-space: nowrap;">{{ m.due_date|date:"d M Y"|default:"—" }}</td><td style="text-align: right; white-space: nowrap;">{{ m.amount|money:project.currency }}</td></tr>{% endfor %}
+            <tr><td colspan="2"><strong>Total</strong></td><td style="text-align: right; white-space: nowrap;"><strong>{{ project.total|money:project.currency }}</strong></td></tr>
+            </tbody>
+        </table>
+    </div>
+    <form method="post" action="{% url 'portal:accept_proposal' project.pk %}" class="sign-box" style="margin-top: 20px;">
+        {% csrf_token %}
+        <h3 style="font-size: 16px; margin-bottom: 10px;">Accept this proposal</h3>
+        {% include "clients/partials/sign_fields.html" with prefix="accept" agree_text="I accept this proposal, including the milestones and prices above. I understand that typing my name is my electronic signature." %}
+        <button class="btn btn-primary" style="margin-top: 16px;">Accept and sign</button>
+        <p class="muted small" style="margin-top: 10px;">Questions first? Send me a message below.</p>
+    </form>
+</section>
+{% endif %}
+
+<section class="card" id="milestones" style="margin-top: 20px;">
+    <div class="card-head"><h3>Milestones</h3></div>
+    <div class="list">
+        {% for m in milestones %}
+        <div class="list-item">
+            <div class="row spread">
+                <div style="min-width: 0;"><strong>{{ forloop.counter }}. {{ m.title }}</strong>
+                    <p class="muted small">{{ m.amount|money:project.currency }}{% if m.due_date %} · due {{ m.due_date|date:"d M Y" }}{% endif %}{% if m.approved_at %} · approved {{ m.approved_at|date:"d M Y" }}{% endif %}</p></div>
+                {% status_badge m %}
+            </div>
+            {% if m.description %}<p class="small pre muted" style="margin-top: 6px;">{{ m.description }}</p>{% endif %}
+            {% for f in m.files.all %}<p class="small" style="margin-top: 6px;"><span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">attach_file</span> <a class="link" href="{% url 'portal:download' f.pk %}">{{ f.name }}</a></p>{% endfor %}
+            {% if m.status == "submitted" %}
+            <div class="sign-box" style="margin-top: 12px; padding: 14px;">
+                <p style="font-weight: 600;">This milestone is ready for your sign-off.</p>
+                <form method="post" action="{% url 'portal:milestone_action' m.pk %}" style="margin-top: 10px;">{% csrf_token %}
+                    <button class="btn btn-primary" name="action" value="approve" data-confirm="Approve “{{ m.title }}”?"><span class="material-symbols-outlined" aria-hidden="true">check</span>Approve</button>
+                </form>
+                <details class="box" style="margin-top: 10px;"><summary class="link small">Ask for changes instead…</summary>
+                    <form method="post" action="{% url 'portal:milestone_action' m.pk %}" style="margin-top: 10px;">{% csrf_token %}
+                        <div class="field"><label for="rev-{{ m.pk }}">What should change?</label><textarea id="rev-{{ m.pk }}" name="note" rows="3" required minlength="5" maxlength="3000"></textarea></div>
+                        <button class="btn btn-light" name="action" value="revision" style="margin-top: 10px;">Request changes</button>
+                    </form>
+                </details>
+            </div>
+            {% endif %}
+        </div>
+        {% empty %}
+        <p class="muted" style="padding: 24px; text-align: center;">No milestones yet.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="card" id="invoices" style="margin-top: 20px;">
+    <div class="card-head"><h3>Invoices</h3></div>
+    <div class="list">
+        {% for inv in invoices %}
+        <a class="list-item" href="{% url 'portal:invoice' inv.pk %}">
+            <div class="row spread"><strong>{{ inv.number }} · {{ inv.title }}</strong>{% status_badge inv %}</div>
+            <p class="muted small">{{ inv.amount|money:inv.currency }}{% if inv.status == "sent" and inv.due_date %} · due {{ inv.due_date|date:"d M Y" }}{% endif %}{% if inv.paid_at %} · paid {{ inv.paid_at|date:"d M Y" }}{% endif %}</p>
+        </a>
+        {% empty %}
+        <p class="muted" style="padding: 24px; text-align: center;">No invoices yet.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="card" id="agreements" style="margin-top: 20px;">
+    <div class="card-head"><h3>Agreements</h3></div>
+    <div class="list">
+        {% for a in agreements %}
+        <a class="list-item" href="{% url 'portal:agreement' a.pk %}">
+            <div class="row spread"><strong>{{ a.title }}</strong>{% status_badge a %}</div>
+            <p class="muted small">{{ a.get_kind_display }}{% if a.signed_at %} · signed {{ a.signed_at|date:"d M Y" }}{% endif %}</p>
+        </a>
+        {% empty %}
+        <p class="muted" style="padding: 24px; text-align: center;">No agreements for this project.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="card" id="changes" style="margin-top: 20px;">
+    <div class="card-head"><h3>Change requests</h3></div>
+    <div class="list">
+        {% for cr in change_requests %}
+        <div class="list-item">
+            <div class="row spread"><strong>{{ cr.title }}</strong>{% status_badge cr %}</div>
+            <p class="small pre muted" style="margin-top: 4px;">{{ cr.description }}</p>
+            {% if cr.status == "quoted" %}
+            <div class="sign-box" style="margin-top: 12px; padding: 14px;">
+                <p><strong>Quote: {{ cr.quote_amount|money:project.currency }}</strong>{% if cr.extra_days %} and {{ cr.extra_days }} more day{{ cr.extra_days|pluralize }} on the deadline{% endif %}.</p>
+                {% if cr.quote_note %}<p class="small pre" style="margin-top: 4px;">{{ cr.quote_note }}</p>{% endif %}
+                <form method="post" action="{% url 'portal:change_request_decide' cr.pk %}" style="margin-top: 12px;">{% csrf_token %}
+                    {% include "clients/partials/sign_fields.html" with prefix=cr.pk agree_text="I approve this change and its price. It becomes a signed extension to our agreement. I understand that typing my name is my electronic signature." %}
+                    <div class="row" style="margin-top: 14px;">
+                        <button class="btn btn-primary" name="action" value="approve">Approve and sign</button>
+                        <button class="btn btn-light" name="action" value="decline" formnovalidate data-confirm="Decline this quote?">Decline</button>
+                    </div>
+                </form>
+            </div>
+            {% elif cr.status == "requested" %}
+            <form method="post" action="{% url 'portal:change_request_decide' cr.pk %}" style="margin-top: 8px;">{% csrf_token %}
+                <span class="muted small">Waiting for my quote.</span> <button class="link small" style="background: none; border: 0; cursor: pointer;" name="action" value="withdraw">Withdraw</button></form>
+            {% elif cr.agreement %}
+            <p class="small" style="margin-top: 6px;"><a class="link" href="{% url 'portal:agreement' cr.agreement.pk %}">View the signed extension →</a></p>
+            {% endif %}
+        </div>
+        {% empty %}
+        <p class="muted" style="padding: 20px 20px 0;">Need extra features or more time? Ask here and I'll send a quote.</p>
+        {% endfor %}
+    </div>
+    {% if project.status == "active" or project.status == "on_hold" %}
+    <details class="box" style="padding: 16px 20px; border-top: 1px solid var(--line);"><summary class="link">+ Request a change or extension</summary>
+        <form method="post" action="{% url 'portal:change_request_new' project.pk %}" style="margin-top: 12px;">{% csrf_token %}
+            {% for field in change_form %}{% include "admin_panel/partials/field.html" %}{% endfor %}
+            <button class="btn btn-primary" style="margin-top: 12px;">Send request</button>
+        </form>
+    </details>
+    {% endif %}
+</section>
+
+<section class="card" id="files" style="margin-top: 20px;">
+    <div class="card-head"><h3>Files</h3></div>
+    <form method="post" enctype="multipart/form-data" action="{% url 'portal:upload' project.pk %}" class="row" style="padding: 16px 20px; border-bottom: 1px solid var(--line);">{% csrf_token %}
+        <input type="file" name="file" required aria-label="File">
+        <input class="input" name="note" placeholder="Note (optional)" maxlength="300" style="flex: 1; min-width: 10rem;" aria-label="Note">
+        <button class="btn btn-primary">Upload</button>
+    </form>
+    <div class="list">
+        {% for f in files %}
+        <div class="list-item"><a class="link" href="{% url 'portal:download' f.pk %}">{{ f.name }}</a>
+            <p class="muted small">{{ f.size|filesize }} · {% if f.from_client %}from you{% else %}from Lestone{% endif %} · {{ f.created_at|date:"d M Y" }}{% if f.milestone %} · {{ f.milestone.title }}{% endif %}{% if f.note %} — {{ f.note }}{% endif %}</p></div>
+        {% empty %}
+        <p class="muted" style="padding: 24px; text-align: center;">No files yet. Share briefs, logos, data or anything I need here.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="card card-pad" id="discussion" style="margin-top: 20px;">
+    <h3 class="section-label">Messages</h3>
+    {% for c in comments %}
+    <div class="msg {% if c.from_client %}mine{% endif %}">
+        <p class="small muted">{% if c.from_client %}You{% else %}Lestone{% endif %} · {{ c.created_at|date:"d M, H:i" }}{% if c.milestone %} · {{ c.milestone.title }}{% endif %}</p>
+        <p class="pre">{{ c.body }}</p>
+    </div>
+    {% empty %}
+    <p class="muted">No messages yet. Ask anything about the project here.</p>
+    {% endfor %}
+    <form method="post" action="{% url 'portal:comment' project.pk %}" style="margin-top: 16px;">{% csrf_token %}
+        <div class="field"><label for="msg-body">Your message</label><textarea id="msg-body" name="body" rows="3" required maxlength="5000"></textarea></div>
+        <button class="btn btn-primary" style="margin-top: 10px;">Send</button>
+    </form>
+</section>
+
+{% if activity %}
+<section class="card card-pad" style="margin-top: 20px;">
+    <h3 class="section-label">History</h3>
+    <ul class="timeline">{% for a in activity %}<li>{{ a.text }} <span class="muted">· {{ a.created_at|date:"d M Y, H:i" }}</span></li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

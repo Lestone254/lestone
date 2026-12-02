@@ -1,0 +1,20 @@
+{% extends "clients/portal_base.html" %}
+{% block title %}Choose your password{% endblock %}
+{% block content %}
+<div style="max-width: 440px; margin: 40px auto 0;">
+    <div class="card card-pad">
+        {% if validlink %}
+        <h1 style="font-size: 22px;">Welcome!</h1>
+        <p class="muted" style="margin: 4px 0 20px;">Choose a password for your client portal. You'll sign in with your email address.</p>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% for field in form %}{% include "admin_panel/partials/field.html" %}{% endfor %}
+            <button class="btn btn-primary" style="width: 100%; margin-top: 22px; padding: 12px;">Save password</button>
+        </form>
+        {% else %}
+        <h1 style="font-size: 22px;">This link has expired</h1>
+        <p class="muted" style="margin-top: 8px;">Sign-in links work once and for 7 days. <a class="link" href="{% url 'portal:reset' %}">Get a new link</a> by email, or ask me to resend your invite.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

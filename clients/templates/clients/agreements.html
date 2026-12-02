@@ -1,0 +1,16 @@
+{% extends "clients/portal_base.html" %}
+{% load client_tags %}
+{% block title %}Agreements{% endblock %}
+{% block content %}
+<h1>Agreements</h1>
+<div class="card" style="margin-top: 20px;"><div class="list">
+    {% for a in agreements %}
+    <a class="list-item" href="{% url 'portal:agreement' a.pk %}">
+        <div class="row spread"><strong>{{ a.title }}</strong>{% status_badge a %}</div>
+        <p class="muted small">{{ a.get_kind_display }}{% if a.project %} · {{ a.project.title }}{% endif %}{% if a.signed_at %} · signed {{ a.signed_at|date:"d M Y" }}{% else %} · sent {{ a.sent_at|date:"d M Y" }}{% endif %}</p>
+    </a>
+    {% empty %}
+    <p class="muted" style="padding: 40px; text-align: center;">No agreements yet.</p>
+    {% endfor %}
+</div></div>
+{% endblock %}

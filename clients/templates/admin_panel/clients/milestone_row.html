@@ -1,0 +1,11 @@
+<div class="ms-row" style="border: 1px solid var(--line); border-radius: 10px; padding: 14px;">
+    {% for h in mf.hidden_fields %}{{ h }}{% endfor %}
+    {% include "admin_panel/partials/field.html" with field=mf.title %}
+    <div class="grid" style="grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.4fr) minmax(0, 0.8fr); margin-top: 10px;">
+        {% include "admin_panel/partials/field.html" with field=mf.amount %}
+        {% include "admin_panel/partials/field.html" with field=mf.due_date %}
+        {% include "admin_panel/partials/field.html" with field=mf.order %}
+    </div>
+    <div style="margin-top: 10px;">{% include "admin_panel/partials/field.html" with field=mf.description %}</div>
+    {% if mf.instance.pk %}<label class="check small" style="margin-top: 8px; color: var(--red);">{{ mf.DELETE }} Remove this milestone</label>{% endif %}
+</div>

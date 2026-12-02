@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'theme',
     'core',
     'admin_panel',
+    'clients',
 ]
 
 TAILWIND_APP_NAME = "theme"
@@ -83,6 +84,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'admin_panel.context_processors.panel',
+                'clients.context_processors.portal',
             ],
         },
     },
@@ -146,6 +148,9 @@ STATIC_ROOT = BASE_DIR / "staticfiles"  # Directory where collectstatic will col
 MEDIA_URL = '/media/'  # URL to use when referring to media files
 # MEDIA_URL = 'https://unmodern-merri-irretraceably.ngrok-free.dev/media/'
 MEDIA_ROOT = BASE_DIR / 'media'  # Directory where media files are stored
+# Client project files: never served directly, only through the portal's permission-checked view.
+PRIVATE_MEDIA_ROOT = BASE_DIR / 'private_media'
+CLIENT_FILE_MAX_MB = 25
 
 # Whitenoise settings for serving static files in production
 # (STATICFILES_STORAGE was removed in Django 5.1; STORAGES replaces it)
@@ -177,9 +182,28 @@ else:
     EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '25'))
     EMAIL_TIMEOUT = 15
 
+# Client invites use password-reset tokens; give clients a week to accept.
+PASSWORD_RESET_TIMEOUT = 7 * 24 * 3600
+
+# Client payments. Online payment (card / M-Pesa through Paystack) switches on once both keys
+# are set in the app's environment variables in cPanel; until then invoices show PAYMENT_INSTRUCTIONS.
+PAYSTACK_SECRET_KEY = os.environ.get('PAYSTACK_SECRET_KEY', '')
+PAYSTACK_PUBLIC_KEY = os.environ.get('PAYSTACK_PUBLIC_KEY', '')
+PAYMENT_INSTRUCTIONS = os.environ.get(
+    'PAYMENT_INSTRUCTIONS',
+    'To pay by M-Pesa or bank transfer, email lestone@mandieka.co.ke for the payment details '
+    'and quote the invoice number.',
+)
+SITE_URL = os.environ.get('SITE_URL', 'https://mandieka.co.ke')  # for links in emails sent without a request
+BUSINESS_NAME = 'Lestone Mandieka'
+BUSINESS_LOCATION = 'Nairobi, Kenya'
+
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
     'handlers': {'console': {'class': 'logging.StreamHandler'}},
-    'loggers': {'core': {'handlers': ['console'], 'level': 'INFO'}},
+    'loggers': {
+        'core': {'handlers': ['console'], 'level': 'INFO'},
+        'clients': {'handlers': ['console'], 'level': 'INFO'},
+    },
 }

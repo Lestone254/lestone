@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Start a project | Lestone Mandieka{% endblock %}
+{% block meta_description %}Tell me about your software, data or process-improvement project and I'll reply within two working days.{% endblock %}
+
+{% block content %}
+<div class="page-shell" style="max-width: 820px;">
+    <span class="eyebrow">Work with me</span>
+    <h1 class="page-title">Start a project</h1>
+    <div class="section-line" style="margin-bottom: 20px;"></div>
+    <p class="card-text" style="margin-bottom: 28px;">
+        Tell me what you need. I read every enquiry myself and reply within two working days with questions or a proposal.
+        Once we agree, you get your own client portal to follow milestones, sign agreements, pay invoices and share files.
+    </p>
+    <div class="pitch-card">
+        <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="form-grid">
+                {% for field in form %}{% if field.name != "website" %}
+                <div class="form-field {% if field.name == 'brief' %}full{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span style="font-weight: 400; color: var(--text-muted);">(optional)</span>{% endif %}</label>
+                    {{ field }}
+                    {% for e in field.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+                </div>
+                {% endif %}{% endfor %}
+                <div class="hp-field" aria-hidden="true"><label for="{{ form.website.id_for_label }}">Leave this empty</label>{{ form.website }}</div>
+                <div class="full"><button type="submit" class="btn-primary" style="width: 100%;">Send enquiry</button></div>
+            </div>
+        </form>
+    </div>
+    <p class="card-text" style="margin-top: 20px; font-size: 14px;">Already a client? <a class="card-link" href="{% url 'portal:login' %}">Sign in to your portal →</a></p>
+</div>
+{% endblock %}

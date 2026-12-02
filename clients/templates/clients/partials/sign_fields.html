@@ -1,0 +1,4 @@
+<div class="field"><label for="{{ prefix }}-name">Type your full name to sign</label>
+    <input type="text" id="{{ prefix }}-name" name="full_name" required maxlength="160" autocomplete="name" placeholder="{{ portal_client.name }}" class="signature-input"></div>
+<label class="check small" style="margin-top: 12px; align-items: flex-start;"><input type="checkbox" name="agree" required style="margin-top: 3px;">
+    <span>{{ agree_text|default:"I have read this and agree to it. I understand that typing my name is my electronic signature." }}</span></label>

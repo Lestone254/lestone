@@ -8,6 +8,8 @@ from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 
+from clients.models import Review
+
 from .forms import ContactForm
 from .models import Education, Post, Project, SiteProfile
 
@@ -58,6 +60,7 @@ def home(request):
         "education": Education.objects.all(),
         "projects": Project.objects.filter(is_published=True, featured=True)[:6],
         "posts": Post.objects.live()[:3],
+        "reviews": Review.objects.filter(is_approved=True, allow_publish=True)[:6],
         "form": ContactForm(),
     }
     return render(request, "home.html", context)

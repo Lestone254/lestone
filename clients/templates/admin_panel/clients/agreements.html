@@ -1,0 +1,36 @@
+{% extends "admin_panel/base.html" %}
+{% load client_tags %}
+{% block title %}Agreements{% endblock %}
+{% block page_title %}Agreements{% endblock %}
+{% block page_subtitle %}Contracts, NDAs and extensions, signed electronically in the client portal{% endblock %}
+
+{% block content %}
+<div class="grid" style="grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); align-items: start;" id="ag-grid">
+    <div>
+        <div class="card card-pad" style="margin-bottom: 20px;">
+            <div class="tabs">{% for key, label, n in tabs %}<a href="?show={{ key }}" class="tab {% if show == key %}on{% endif %}">{{ label }} <span class="small">({{ n }})</span></a>{% endfor %}</div>
+        </div>
+        <div class="card">
+            <div class="list">
+                {% for a in page %}
+                <a class="list-item" href="{% url 'admin_panel:agreement_edit' a.pk %}">
+                    <div class="row spread"><strong class="truncate">{{ a.title }}</strong>{% status_badge a %}</div>
+                    <p class="muted small">{{ a.client }} · {{ a.get_kind_display }}{% if a.project %} · {{ a.project.title }}{% endif %}{% if a.signed_at %} · signed {{ a.signed_at|date:"d M Y" }}{% elif a.sent_at %} · sent {{ a.sent_at|date:"d M Y" }}{% endif %}</p>
+                </a>
+                {% empty %}
+                <p class="muted" style="padding: 40px; text-align: center;">Nothing here. Create agreements from a client's page.</p>
+                {% endfor %}
+            </div>
+        </div>
+        {% include "admin_panel/partials/pager.html" %}
+    </div>
+    <section class="card">
+        <div class="card-head"><h3>Templates</h3><a class="btn btn-light" href="{% url 'admin_panel:agreement_template_create' %}"><span class="material-symbols-outlined" aria-hidden="true">add</span>New</a></div>
+        <div class="list">
+            {% for t in templates %}<a class="list-item" href="{% url 'admin_panel:agreement_template_edit' t.pk %}"><strong>{{ t.name }}</strong><p class="muted small">{{ t.get_kind_display }} · edited {{ t.updated_at|date:"d M Y" }}</p></a>{% endfor %}
+        </div>
+        <p class="muted small" style="padding: 0 20px 16px;">These are starting points written in plain English. Have a lawyer review them for big contracts.</p>
+    </section>
+</div>
+{% endblock %}
+{% block extra_head %}<style>@media (max-width: 960px) { #ag-grid { grid-template-columns: 1fr !important; } }</style>{% endblock %}

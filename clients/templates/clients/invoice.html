@@ -1,0 +1,25 @@
+{% extends "clients/portal_base.html" %}
+{% load client_tags %}
+{% block title %}{{ invoice.number }}{% endblock %}
+{% block content %}
+<div class="row spread no-print" style="margin-bottom: 16px;">
+    <a class="link small" href="{% url 'portal:project' invoice.project.pk %}#invoices">← {{ invoice.project.title }}</a>
+    <button class="btn btn-light" onclick="window.print()"><span class="material-symbols-outlined" aria-hidden="true">print</span>Print / save as PDF</button>
+</div>
+{% if invoice.status == "sent" %}
+<section class="card card-pad no-print" style="max-width: 820px; margin-bottom: 20px; border-color: #93c5fd;">
+    <div class="row spread">
+        <div><p style="font-size: 20px; font-weight: 800;">{{ invoice.amount|money:invoice.currency }}</p>
+            <p class="muted small">{% if invoice.is_overdue %}<span style="color: var(--red); font-weight: 600;">Overdue</span> — was due{% else %}Due{% endif %} {{ invoice.due_date|date:"d M Y"|default:"on receipt" }}</p></div>
+        {% if online %}
+        <form method="post" action="{% url 'portal:pay' invoice.pk %}">{% csrf_token %}
+            <button class="btn btn-primary" style="padding: 12px 22px;"><span class="material-symbols-outlined" aria-hidden="true">lock</span>Pay now — card or M-Pesa</button>
+        </form>
+        {% endif %}
+    </div>
+    {% if online %}<p class="muted small" style="margin-top: 10px;">You'll pay on Paystack's secure page and come straight back here. A receipt is emailed to you.</p>{% endif %}
+    <p class="small" style="margin-top: 10px;">{% if online %}Prefer to pay another way? {% endif %}{{ payment_instructions }}</p>
+</section>
+{% endif %}
+{% include "clients/partials/invoice_doc.html" %}
+{% endblock %}

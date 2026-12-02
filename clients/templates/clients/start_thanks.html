@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Thanks | Lestone Mandieka{% endblock %}
+{% block content %}
+<div class="page-shell" style="max-width: 720px; text-align: center;">
+    <span class="material-symbols-outlined" style="font-size: 56px; color: var(--accent);">mark_email_read</span>
+    <h1 class="page-title">Thanks — I've got it</h1>
+    <div class="section-line" style="margin: 16px auto 20px;"></div>
+    <p class="card-text">I'll reply within two working days. A copy of your enquiry is on its way to your inbox.</p>
+    <p style="margin-top: 28px;"><a class="btn-outline" href="{% url 'home' %}">Back to the home page</a></p>
+</div>
+{% endblock %}

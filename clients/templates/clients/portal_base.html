@@ -1,0 +1,64 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{% block title %}Client portal{% endblock %} · Lestone Mandieka</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/panel.css' %}">
+    <style>
+        body { height: auto; }
+        .portal-top { background: #fff; border-bottom: 1px solid var(--line); }
+        .portal-top .inner { max-width: 1100px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+        .portal-brand { font-weight: 800; color: var(--primary); text-decoration: none; letter-spacing: -0.03em; font-size: 18px; }
+        .portal-brand span { color: var(--muted); font-weight: 500; font-size: 13px; letter-spacing: 0; margin-left: 6px; }
+        .portal-nav { display: flex; gap: 4px; flex: 1; flex-wrap: wrap; }
+        .portal-nav a { padding: 8px 12px; border-radius: 8px; text-decoration: none; color: #374151; font-weight: 500; }
+        .portal-nav a:hover, .portal-nav a.on { background: var(--blue-bg); color: var(--blue); }
+        .portal-main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; }
+        .portal-main h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+        @media (max-width: 640px) { .portal-nav { order: 3; width: 100%; } .portal-main h1 { font-size: 22px; } }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+{% with name=request.resolver_match.url_name %}
+<header class="portal-top">
+    <div class="inner">
+        <a class="portal-brand" href="{% url 'portal:dashboard' %}">LESTONE<span>Client portal</span></a>
+        {% if portal_client %}
+        <nav class="portal-nav" aria-label="Portal">
+            <a href="{% url 'portal:dashboard' %}" class="{% if name == 'dashboard' or name == 'project' %}on{% endif %}">Projects</a>
+            <a href="{% url 'portal:invoices' %}" class="{% if name == 'invoices' or name == 'invoice' %}on{% endif %}">Invoices</a>
+            <a href="{% url 'portal:agreements' %}" class="{% if name == 'agreements' or name == 'agreement' %}on{% endif %}">Agreements</a>
+        </nav>
+        <div class="row small" style="gap: 14px;">
+            <span class="muted hide-sm">{{ portal_client.name }}</span>
+            <a class="link" href="{% url 'portal:password' %}">Password</a>
+            <form method="post" action="{% url 'portal:logout' %}" class="inline">{% csrf_token %}<button class="link" style="background: none; border: 0; font: inherit; cursor: pointer; padding: 0;">Sign out</button></form>
+        </div>
+        {% endif %}
+    </div>
+</header>
+{% endwith %}
+<main class="portal-main">
+    {% for message in messages %}
+    <div class="alert {% if message.tags == 'success' %}alert-success{% elif message.tags == 'error' %}alert-error{% else %}alert-info{% endif %}" role="status">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+</main>
+<footer class="muted small no-print" style="text-align: center; padding: 0 20px 40px;">
+    Questions? Email <a class="link" href="mailto:lestone@mandieka.co.ke">lestone@mandieka.co.ke</a> · <a class="link" href="/">mandieka.co.ke</a>
+</footer>
+<script>
+    document.addEventListener('submit', e => {
+        const msg = e.submitter && e.submitter.dataset.confirm || e.target.dataset.confirm;
+        if (msg && !confirm(msg)) e.preventDefault();
+    });
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

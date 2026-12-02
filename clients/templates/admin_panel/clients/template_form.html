@@ -1,0 +1,15 @@
+{% extends "admin_panel/base.html" %}
+{% block title %}Agreement template{% endblock %}
+{% block page_title %}{% if item %}{{ item.name }}{% else %}New template{% endif %}{% endblock %}
+{% block page_subtitle %}Placeholders in curly brackets are filled in for each client{% endblock %}
+
+{% block content %}
+<form method="post" class="card card-pad" style="max-width: 900px;" novalidate>
+    {% csrf_token %}
+    {% for field in form %}{% include "admin_panel/partials/field.html" %}{% endfor %}
+    <div class="row spread" style="margin-top: 24px;">
+        <div class="row"><button class="btn btn-primary">Save template</button><a class="btn btn-light" href="{% url 'admin_panel:agreements' %}">Cancel</a></div>
+        {% if item %}<button class="btn btn-danger" name="delete" value="1" formnovalidate data-confirm="Delete this template? Agreements already made from it are not affected.">Delete</button>{% endif %}
+    </div>
+</form>
+{% endblock %}

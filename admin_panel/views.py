@@ -14,6 +14,7 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
+from clients.models import Agreement, ChangeRequest, Invoice, Lead
 from core.models import ContactMessage, Education, Post, Project, SiteProfile
 from core.templatetags.markdown_tags import markdown
 
@@ -58,6 +59,14 @@ def dashboard(request):
          "icon": "schedule", "tone": "blue", "url": "admin_panel:posts", "query": "?show=scheduled"},
         {"label": "Emails not sent", "count": ContactMessage.objects.filter(email_sent=False).count(),
          "icon": "mail_lock", "tone": "orange", "url": "admin_panel:messages", "query": "?show=unsent"},
+        {"label": "New enquiries", "count": Lead.objects.filter(status="new").count(),
+         "icon": "person_search", "tone": "purple", "url": "admin_panel:leads"},
+        {"label": "Change requests to quote", "count": ChangeRequest.objects.filter(status="requested").count(),
+         "icon": "edit_square", "tone": "amber", "url": "admin_panel:clients"},
+        {"label": "Overdue invoices", "count": Invoice.objects.filter(status="sent", due_date__lt=timezone.localdate()).count(),
+         "icon": "running_with_errors", "tone": "red", "url": "admin_panel:invoices", "query": "?show=overdue"},
+        {"label": "Awaiting signature", "count": Agreement.objects.filter(status="sent").count(),
+         "icon": "signature", "tone": "blue", "url": "admin_panel:agreements", "query": "?show=sent"},
     ]
     context = {
         "attention": attention,

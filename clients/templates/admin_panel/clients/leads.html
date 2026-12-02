@@ -1,0 +1,62 @@
+{% extends "admin_panel/base.html" %}
+{% block title %}Enquiries{% endblock %}
+{% block page_title %}Enquiries{% endblock %}
+{% block page_subtitle %}From the “Start a project” form at /start/{% endblock %}
+
+{% block content %}
+<div class="card card-pad" style="margin-bottom: 20px;">
+    <div class="tabs">
+        {% for key, label, n in tabs %}
+        <a href="?show={{ key }}" class="tab {% if show == key %}on{% endif %}">{{ label }} <span class="small">({{ n }})</span></a>
+        {% endfor %}
+    </div>
+</div>
+
+{% if opened %}
+<section class="card card-pad" style="margin-bottom: 20px; border-color: #bfdbfe;">
+    <div class="row spread" style="align-items: flex-start;">
+        <div style="min-width: 0;">
+            <h3 style="font-size: 18px;">{{ opened.name }}{% if opened.company %} · {{ opened.company }}{% endif %}</h3>
+            <p class="muted"><a class="link" href="mailto:{{ opened.email }}">{{ opened.email }}</a>{% if opened.phone %} · {{ opened.phone }}{% endif %} · {{ opened.created_at|date:"d M Y, H:i" }}</p>
+        </div>
+        {% load client_tags %}{% status_badge opened %}
+    </div>
+    <dl class="kv" style="margin-top: 16px;">
+        <dt>Service</dt><dd>{{ opened.get_service_display }}</dd>
+        <dt>Budget</dt><dd>{{ opened.get_budget_display }}</dd>
+        <dt>Timeline</dt><dd>{{ opened.get_timeline_display }}</dd>
+    </dl>
+    <p class="pre" style="margin-top: 16px; font-size: 15px;">{{ opened.brief }}</p>
+    <form method="post" action="{% url 'admin_panel:lead_action' opened.pk %}" class="row" style="margin-top: 20px;">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        {% if opened.client %}
+        <a class="btn btn-primary" href="{% url 'admin_panel:client_detail' opened.client.pk %}">Open client</a>
+        {% else %}
+        <button class="btn btn-primary" name="action" value="convert"><span class="material-symbols-outlined" aria-hidden="true">person_add</span>Make them a client</button>
+        {% endif %}
+        <a class="btn btn-light" href="mailto:{{ opened.email }}?subject=Your%20project%20enquiry">Reply by email</a>
+        {% if opened.status == "new" %}<button class="btn btn-light" name="action" value="contacted">Mark contacted</button>{% endif %}
+        {% if opened.status != "declined" %}<button class="btn btn-light" name="action" value="declined">Decline</button>{% endif %}
+        <button class="btn btn-danger" name="action" value="delete" data-confirm="Delete this enquiry?">Delete</button>
+    </form>
+</section>
+{% endif %}
+
+<div class="card">
+    <div class="list">
+        {% load client_tags %}
+        {% for lead in page %}
+        <a class="list-item {% if opened and opened.pk == lead.pk %}on{% endif %}" href="?show={{ show }}&amp;open={{ lead.pk }}">
+            <div class="row spread" style="flex-wrap: nowrap;">
+                <strong class="truncate">{{ lead.name }}{% if lead.company %} · {{ lead.company }}{% endif %}</strong>
+                <span class="row" style="flex-wrap: nowrap; gap: 8px;">{% status_badge lead %}<span class="muted small" style="white-space: nowrap;">{{ lead.created_at|date:"d M" }}</span></span>
+            </div>
+            <p class="muted truncate">{{ lead.get_service_display }} · {{ lead.get_budget_display }} — {{ lead.brief|truncatechars:90 }}</p>
+        </a>
+        {% empty %}
+        <p class="muted" style="padding: 40px; text-align: center;">No enquiries here. Share <a class="link" href="/start/" target="_blank">mandieka.co.ke/start</a> with people who want to work with you.</p>
+        {% endfor %}
+    </div>
+</div>
+{% include "admin_panel/partials/pager.html" %}
+{% endblock %}

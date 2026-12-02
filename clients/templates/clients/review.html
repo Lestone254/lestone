@@ -1,0 +1,37 @@
+{% extends "clients/portal_base.html" %}
+{% block title %}Write a review{% endblock %}
+{% block extra_head %}<style>
+    .rating { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 4px; }
+    .rating ul, .rating li { list-style: none; margin: 0; padding: 0; display: contents; }
+    .rating input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .rating label { font-size: 0; cursor: pointer; }
+    .rating label::before { content: "★"; font-size: 34px; color: #d1d5db; }
+    .rating input:checked ~ label::before, .rating label:hover::before, .rating label:hover ~ label::before { color: #f59e0b; }
+    .rating input:focus-visible + label::before { outline: 2px solid var(--accent); }
+</style>{% endblock %}
+{% block content %}
+<p class="small"><a class="link" href="{% url 'portal:project' project.pk %}">← {{ project.title }}</a></p>
+<h1 style="margin-top: 8px;">How did it go?</h1>
+<p class="muted">Your honest review helps me improve and helps others decide. It takes two minutes.</p>
+<form method="post" class="card card-pad" style="max-width: 640px; margin-top: 20px;" novalidate>
+    {% csrf_token %}
+    <div class="field">
+        <span class="label">Rating</span>
+        <div class="rating" role="radiogroup" aria-label="Rating">
+            {% for value, label in form.rating.field.choices %}
+            <input type="radio" name="rating" value="{{ value }}" id="star{{ value }}" {% if form.rating.value|stringformat:"s" == value|stringformat:"s" %}checked{% endif %} required>
+            <label for="star{{ value }}" title="{{ label }}">{{ label }}</label>
+            {% endfor %}
+        </div>
+        {% for e in form.rating.errors %}<p class="error">Choose a star rating.</p>{% endfor %}
+    </div>
+    {% include "admin_panel/partials/field.html" with field=form.title %}
+    {% include "admin_panel/partials/field.html" with field=form.body %}
+    <div class="grid grid-2" style="margin-top: 18px;">
+        {% include "admin_panel/partials/field.html" with field=form.display_name %}
+        {% include "admin_panel/partials/field.html" with field=form.role %}
+    </div>
+    <div style="margin-top: 18px;">{% include "admin_panel/partials/field.html" with field=form.allow_publish %}</div>
+    <button class="btn btn-primary" style="margin-top: 22px;">Send review</button>
+</form>
+{% endblock %}

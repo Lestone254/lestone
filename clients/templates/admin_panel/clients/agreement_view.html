@@ -1,0 +1,21 @@
+{% extends "admin_panel/base.html" %}
+{% load client_tags markdown_tags %}
+{% block title %}{{ agreement.title }}{% endblock %}
+{% block page_title %}{{ agreement.title }}{% endblock %}
+{% block page_subtitle %}{{ agreement.client }} · {{ agreement.get_status_display }}{% endblock %}
+
+{% block content %}
+<div class="row no-print" style="margin-bottom: 16px;">
+    <a class="btn btn-light" href="{% url 'admin_panel:client_detail' agreement.client.pk %}">← {{ agreement.client.name }}</a>
+    <button class="btn btn-light" onclick="window.print()"><span class="material-symbols-outlined" aria-hidden="true">print</span>Print / save as PDF</button>
+    {% if agreement.status == "sent" %}
+    <form method="post" action="{% url 'admin_panel:agreement_action' agreement.pk %}" class="row">{% csrf_token %}
+        <button class="btn btn-light" name="action" value="remind">Send a reminder</button>
+        <button class="btn btn-danger" name="action" value="void" data-confirm="Cancel this agreement? The client won't be able to sign it.">Cancel agreement</button>
+    </form>
+    {% elif agreement.status == "void" %}
+    <form method="post" action="{% url 'admin_panel:agreement_action' agreement.pk %}">{% csrf_token %}<button class="btn btn-danger" name="action" value="delete" data-confirm="Delete this cancelled agreement?">Delete</button></form>
+    {% endif %}
+</div>
+{% include "clients/partials/agreement_doc.html" %}
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "admin_panel/base.html" %}
+{% block title %}Clients{% endblock %}
+{% block page_title %}Clients &amp; projects{% endblock %}
+{% block page_subtitle %}Everyone you work for, and their portal access{% endblock %}
+
+{% block content %}
+<div class="card card-pad" style="margin-bottom: 20px;">
+    <div class="row spread">
+        <form method="get" class="row" style="flex: 1;">
+            <input class="input" style="flex: 1; min-width: 12rem;" type="search" name="q" value="{{ q }}" placeholder="Name, email or company" aria-label="Search clients">
+            <button class="btn btn-dark">Search</button>
+        </form>
+        <a class="btn btn-primary" href="{% url 'admin_panel:client_create' %}"><span class="material-symbols-outlined" aria-hidden="true">person_add</span>New client</a>
+    </div>
+</div>
+<div class="card table-wrap">
+    <table class="table">
+        <thead><tr><th>Client</th><th class="hide-sm">Projects</th><th>Portal</th><th class="hide-md">Added</th></tr></thead>
+        <tbody>
+        {% for c in page %}
+        <tr>
+            <td style="max-width: 0; width: 60%;"><a class="link truncate" style="display: block;" href="{% url 'admin_panel:client_detail' c.pk %}">{{ c.name }}{% if c.company %} · {{ c.company }}{% endif %}</a>
+                <span class="muted small">{{ c.email }}</span></td>
+            <td class="hide-sm">{{ c.n_projects }}</td>
+            <td>{% if not c.user %}<span class="badge tone-gray">Not invited</span>{% elif not c.user.is_active %}<span class="badge tone-red">Off</span>{% elif c.user.last_login %}<span class="badge tone-green">Active</span>{% else %}<span class="badge tone-amber">Invited</span>{% endif %}</td>
+            <td class="hide-md muted" style="white-space: nowrap;">{{ c.created_at|date:"j M Y" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="muted" style="text-align: center; padding: 40px;">No clients yet. Add one, or turn an enquiry into a client.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include "admin_panel/partials/pager.html" %}
+{% endblock %}

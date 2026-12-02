@@ -1,0 +1,18 @@
+{% extends "admin_panel/base.html" %}
+{% load client_tags %}
+{% block title %}{% if invoice %}{{ invoice.number }}{% else %}New invoice{% endif %}{% endblock %}
+{% block page_title %}{% if invoice %}Invoice {{ invoice.number }}{% else %}New invoice{% endif %}{% endblock %}
+{% block page_subtitle %}{{ project.client }} · {{ project.title }}{% endblock %}
+
+{% block content %}
+<form method="post" class="card card-pad" style="max-width: 640px;" novalidate>
+    {% csrf_token %}
+    {% if invoice %}<p style="margin-bottom: 16px;">{% status_badge invoice %} <a class="link small" href="{% url 'admin_panel:invoice_view' invoice.pk %}">View / print as the client sees it →</a></p>{% endif %}
+    {% for field in form %}{% include "admin_panel/partials/field.html" %}{% endfor %}
+    <div class="row" style="margin-top: 24px;">
+        {% if not invoice or invoice.status == "draft" %}<button class="btn btn-primary" name="send" data-confirm="Send this invoice to {{ project.client.email }}?">Save and send</button>{% endif %}
+        <button class="btn btn-light">Save{% if not invoice or invoice.status == "draft" %} as draft{% endif %}</button>
+        <a class="btn btn-light" href="{% url 'admin_panel:client_project' project.pk %}#invoices">Cancel</a>
+    </div>
+</form>
+{% endblock %}

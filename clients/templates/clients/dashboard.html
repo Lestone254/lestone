@@ -1,0 +1,46 @@
+{% extends "clients/portal_base.html" %}
+{% load client_tags %}
+{% block title %}Your projects{% endblock %}
+{% block content %}
+<h1>Hi {{ request.user.first_name|default:portal_client.name }}</h1>
+<p class="muted">Here's where everything with your projects stands.</p>
+
+{% if to_accept or to_sign or to_pay or to_review or quotes %}
+<section style="margin-top: 24px;" aria-labelledby="todo">
+    <h2 id="todo" class="section-label">Waiting for you</h2>
+    <div class="card"><div class="list">
+        {% for p in to_accept %}<a class="list-item" href="{% url 'portal:project' p.pk %}#proposal"><span class="badge tone-purple">Proposal</span> <strong>Review and accept the proposal for {{ p.title }}</strong></a>{% endfor %}
+        {% for a in to_sign %}<a class="list-item" href="{% url 'portal:agreement' a.pk %}"><span class="badge tone-orange">Sign</span> <strong>{{ a.title }}</strong></a>{% endfor %}
+        {% for m in to_review %}<a class="list-item" href="{% url 'portal:project' m.project_id %}#milestones"><span class="badge tone-orange">Sign-off</span> <strong>{{ m.title }}</strong> <span class="muted small">· {{ m.project.title }}</span></a>{% endfor %}
+        {% for c in quotes %}<a class="list-item" href="{% url 'portal:project' c.project_id %}#changes"><span class="badge tone-purple">Quote</span> <strong>{{ c.title }}</strong> <span class="muted small">· {{ c.quote_amount|money:c.project.currency }}</span></a>{% endfor %}
+        {% for inv in to_pay %}<a class="list-item" href="{% url 'portal:invoice' inv.pk %}"><span class="badge {% if inv.is_overdue %}tone-red{% else %}tone-orange{% endif %}">{% if inv.is_overdue %}Overdue{% else %}Pay{% endif %}</span> <strong>{{ inv.number }} · {{ inv.amount|money:inv.currency }}</strong> <span class="muted small">· {{ inv.title }}{% if inv.due_date %}, due {{ inv.due_date|date:"d M Y" }}{% endif %}</span></a>{% endfor %}
+    </div></div>
+</section>
+{% endif %}
+
+<section style="margin-top: 28px;" aria-labelledby="projects-h">
+    <h2 id="projects-h" class="section-label">Projects</h2>
+    <div class="grid grid-2">
+        {% for p in projects %}
+        <a class="card card-pad" href="{% url 'portal:project' p.pk %}" style="text-decoration: none; display: block;">
+            <div class="row spread"><strong style="font-size: 16px;">{{ p.title }}</strong>{% status_badge p %}</div>
+            {% if p.summary %}<p class="muted small" style="margin-top: 4px;">{{ p.summary }}</p>{% endif %}
+            <div class="row" style="margin-top: 14px; flex-wrap: nowrap;">
+                <div class="progress" style="flex: 1;"><span style="width: {{ p.progress }}%;"></span></div>
+                <span class="small muted" style="white-space: nowrap;">{{ p.progress }}%</span>
+            </div>
+            <p class="small muted" style="margin-top: 10px;">{{ p.paid|money:p.currency }} paid of {{ p.total|money:p.currency }}{% if p.due_date %} · deadline {{ p.due_date|date:"d M Y" }}{% endif %}</p>
+        </a>
+        {% empty %}
+        <div class="card card-pad"><p class="muted">No projects yet. When I send you a proposal, it will appear here.</p></div>
+        {% endfor %}
+    </div>
+</section>
+
+{% if activity %}
+<section class="card card-pad" style="margin-top: 28px;">
+    <h2 class="section-label">Recent activity</h2>
+    <ul class="timeline">{% for a in activity %}<li>{{ a.text }} <span class="muted">· {{ a.project.title }} · {{ a.created_at|date:"d M, H:i" }}</span></li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

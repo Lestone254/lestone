@@ -1,0 +1,32 @@
+{% extends "admin_panel/base.html" %}
+{% block title %}Reviews{% endblock %}
+{% block page_title %}Reviews{% endblock %}
+{% block page_subtitle %}Approved reviews that the client allowed to be published show on your home page{% endblock %}
+
+{% block content %}
+<div class="stack">
+    {% for r in reviews %}
+    <section class="card card-pad">
+        <div class="row spread" style="align-items: flex-start;">
+            <div style="min-width: 0;">
+                <span class="stars" aria-label="{{ r.rating }} out of 5">{{ r.stars }}</span>
+                {% if r.title %}<h3 style="font-size: 16px; margin-top: 4px;">{{ r.title }}</h3>{% endif %}
+                <p class="muted small">{{ r.display_name }}{% if r.role %}, {{ r.role }}{% endif %} · {{ r.client }}{% if r.project %} · {{ r.project.title }}{% endif %} · {{ r.created_at|date:"d M Y" }}</p>
+            </div>
+            <div class="row">
+                {% if not r.allow_publish %}<span class="badge tone-gray">Private — client said don't publish</span>
+                {% elif r.is_approved %}<span class="badge tone-green">On the home page</span>
+                {% else %}<span class="badge tone-amber">Waiting for approval</span>{% endif %}
+            </div>
+        </div>
+        <p class="pre" style="margin-top: 12px;">{{ r.body }}</p>
+        <form method="post" action="{% url 'admin_panel:review_action' r.pk %}" class="row" style="margin-top: 14px;">{% csrf_token %}
+            {% if r.allow_publish %}<button class="btn {% if r.is_approved %}btn-light{% else %}btn-primary{% endif %}" name="action" value="approve">{% if r.is_approved %}Hide from site{% else %}Approve &amp; publish{% endif %}</button>{% endif %}
+            <button class="btn btn-danger" name="action" value="delete" data-confirm="Delete this review?">Delete</button>
+        </form>
+    </section>
+    {% empty %}
+    <section class="card card-pad"><p class="muted" style="text-align: center;">No reviews yet. When you mark a project completed, the client is asked for one.</p></section>
+    {% endfor %}
+</div>
+{% endblock %}

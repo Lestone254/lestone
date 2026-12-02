@@ -546,6 +546,32 @@
 </section>
 
 
+{% if reviews %}
+<!-- ════════════════════════════════════════
+     CLIENT REVIEWS
+════════════════════════════════════════ -->
+<section id="reviews" class="portfolio-cta-section">
+    <div style="max-width: 1280px; margin: 0 auto;">
+        <span class="eyebrow">Client Reviews</span>
+        <h2 class="font-display" style="font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -0.03em; color: #111827; margin-top: 12px;">
+            What Clients Say
+        </h2>
+        <div class="section-line" style="margin-bottom: 36px;"></div>
+        <div class="card-grid">
+            {% for r in reviews %}
+            <figure class="pitch-card" style="margin: 0;">
+                <div style="color: #f59e0b; font-size: 18px; letter-spacing: 2px;" aria-label="{{ r.rating }} out of 5 stars">{{ r.stars }}</div>
+                {% if r.title %}<h4 class="font-display" style="font-size: 17px; font-weight: 700; margin: 10px 0 6px; color: #111827;">{{ r.title }}</h4>{% endif %}
+                <blockquote style="margin: 8px 0 0; font-size: 15px; color: var(--text-muted); line-height: 1.65; font-weight: 300;">“{{ r.body|linebreaksbr }}”</blockquote>
+                <figcaption style="margin-top: 16px; font-size: 14px; font-weight: 600; color: #111827;">{{ r.display_name }}{% if r.role %}<span style="font-weight: 400; color: var(--text-muted);"> · {{ r.role }}</span>{% endif %}</figcaption>
+            </figure>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+
 <!-- ════════════════════════════════════════
      CONTACT SECTION
 ════════════════════════════════════════ -->

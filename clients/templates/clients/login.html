@@ -1,0 +1,18 @@
+{% extends "clients/portal_base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div style="max-width: 420px; margin: 40px auto 0;">
+    <form method="post" class="card card-pad" novalidate>
+        {% csrf_token %}
+        <h1 style="font-size: 22px;">Client portal</h1>
+        <p class="muted" style="margin: 4px 0 20px;">Sign in to follow your project, sign agreements and pay invoices.</p>
+        {% if form.non_field_errors %}<div class="alert alert-error">{% for e in form.non_field_errors %}{% if "isn't a client" in e %}{{ e }}{% else %}That email and password don't match. Check them, or reset your password.{% endif %}{% endfor %}</div>{% endif %}
+        <div class="field"><label for="id_username">Email</label>{{ form.username }}</div>
+        <div class="field"><label for="id_password">Password</label>{{ form.password }}</div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="btn btn-primary" style="width: 100%; margin-top: 22px; padding: 12px;">Sign in</button>
+        <p class="small" style="text-align: center; margin-top: 16px;"><a class="link" href="{% url 'portal:reset' %}">Forgot your password?</a></p>
+    </form>
+    <p class="muted small" style="text-align: center; margin-top: 16px;">New client? Use the invite link in your email to set your password.</p>
+</div>
+{% endblock %}

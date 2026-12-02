@@ -1,0 +1,30 @@
+{% extends "admin_panel/base.html" %}
+{% block title %}{% if agreement %}Edit agreement{% else %}New agreement{% endif %}{% endblock %}
+{% block page_title %}{% if agreement %}{{ agreement.title }}{% else %}New agreement for {{ client.name }}{% endif %}{% endblock %}
+{% block page_subtitle %}Draft — the client sees it only once you send it, and it can't be edited after that{% endblock %}
+
+{% block content %}
+<form method="post" class="card card-pad" style="max-width: 900px;" novalidate>
+    {% csrf_token %}
+    <div class="grid grid-2">
+        {% include "admin_panel/partials/field.html" with field=form.template %}
+        <div class="field"><label>&nbsp;</label><button class="btn btn-light" name="use_template" formnovalidate>Fill in from template</button></div>
+        {% include "admin_panel/partials/field.html" with field=form.title %}
+        {% include "admin_panel/partials/field.html" with field=form.kind %}
+        {% include "admin_panel/partials/field.html" with field=form.project %}
+    </div>
+    <div style="margin-top: 18px;">{% include "admin_panel/partials/field.html" with field=form.body %}</div>
+    <div class="row spread" style="margin-top: 24px;">
+        <div class="row">
+            <button class="btn btn-primary" name="send" data-confirm="Send this to {{ client.email }} for signature? It can't be edited afterwards.">Save and send for signature</button>
+            <button class="btn btn-light">Save draft</button>
+            <a class="btn btn-light" href="{% url 'admin_panel:client_detail' client.pk %}">Cancel</a>
+        </div>
+    </div>
+</form>
+{% if agreement %}
+<form method="post" action="{% url 'admin_panel:agreement_action' agreement.pk %}" style="margin-top: 16px;">{% csrf_token %}
+    <button class="btn btn-danger" name="action" value="delete" data-confirm="Delete this draft?">Delete draft</button>
+</form>
+{% endif %}
+{% endblock %}

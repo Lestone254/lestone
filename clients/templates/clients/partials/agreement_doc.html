@@ -1,0 +1,18 @@
+{% load markdown_tags %}
+<article class="card card-pad" style="max-width: 820px;">
+    <div class="doc">{{ agreement.body|markdown }}</div>
+    {% if agreement.status == "signed" %}
+    <div class="sign-box" style="margin-top: 28px; border-style: solid; border-color: #bbf7d0; background: #f0fdf4;">
+        <p class="section-label" style="margin-bottom: 6px;">Signed electronically</p>
+        <p class="signature">{{ agreement.signer_name }}</p>
+        <dl class="kv small" style="margin-top: 10px;">
+            <dt>Signed by</dt><dd>{{ agreement.signer_name }} &lt;{{ agreement.signer_email }}&gt;</dd>
+            <dt>Date and time</dt><dd>{{ agreement.signed_at|date:"d F Y, H:i" }} (Nairobi time)</dd>
+            <dt>IP address</dt><dd>{{ agreement.signer_ip|default:"—" }}</dd>
+            <dt>Issued by</dt><dd>Lestone Mandieka, sent {{ agreement.sent_at|date:"d F Y" }}</dd>
+            <dt>Fingerprint</dt><dd style="font-family: ui-monospace, monospace; font-weight: 400; overflow-wrap: anywhere;">SHA-256 {{ agreement.body_hash }}</dd>
+            <dt>Integrity</dt><dd>{% if agreement.is_intact %}<span style="color: var(--green);">✓ The text above is exactly what was signed</span>{% else %}<span style="color: var(--red);">✗ The text has changed since signing</span>{% endif %}</dd>
+        </dl>
+    </div>
+    {% endif %}
+</article>

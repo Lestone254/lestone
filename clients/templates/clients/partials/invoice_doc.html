@@ -1,0 +1,39 @@
+{% load client_tags %}
+<article class="card card-pad" style="max-width: 820px;">
+    <div class="row spread" style="align-items: flex-start;">
+        <div>
+            <p style="font-weight: 800; font-size: 20px; color: var(--primary); letter-spacing: -0.03em;">{{ business_name }}</p>
+            <p class="muted small">{{ business_location }}<br>{{ business_email }}<br>mandieka.co.ke</p>
+        </div>
+        <div style="text-align: right;">
+            <p style="font-size: 24px; font-weight: 800;">INVOICE</p>
+            <p class="muted">{{ invoice.number }}</p>
+            <div style="margin-top: 6px;">{% status_badge invoice %}</div>
+        </div>
+    </div>
+    <div class="grid grid-2" style="margin-top: 28px;">
+        <div>
+            <p class="section-label" style="margin-bottom: 4px;">Billed to</p>
+            <p style="font-weight: 600;">{{ invoice.project.client.company|default:invoice.project.client.name }}</p>
+            <p class="muted small">{{ invoice.project.client.name }}<br>{{ invoice.project.client.email }}{% if invoice.project.client.phone %}<br>{{ invoice.project.client.phone }}{% endif %}</p>
+        </div>
+        <dl class="kv" style="align-self: start;">
+            <dt>Issued</dt><dd>{{ invoice.issued_at|date:"d M Y"|default:"Not sent yet" }}</dd>
+            <dt>Due</dt><dd>{{ invoice.due_date|date:"d M Y"|default:"On receipt" }}</dd>
+            <dt>Project</dt><dd>{{ invoice.project.title }}</dd>
+        </dl>
+    </div>
+    <table class="table" style="margin-top: 28px;">
+        <thead><tr><th>Description</th><th style="text-align: right;">Amount</th></tr></thead>
+        <tbody>
+            <tr><td><strong>{{ invoice.title }}</strong>{% if invoice.milestone %}<p class="muted small">Milestone: {{ invoice.milestone.title }}</p>{% endif %}{% if invoice.notes %}<p class="muted small pre">{{ invoice.notes }}</p>{% endif %}</td>
+                <td style="text-align: right; white-space: nowrap;">{{ invoice.amount|money:invoice.currency }}</td></tr>
+            <tr><td style="text-align: right;"><strong>Total due</strong></td><td style="text-align: right; white-space: nowrap; font-size: 18px;"><strong>{% if invoice.status == "paid" %}{{ 0|money:invoice.currency }}{% else %}{{ invoice.amount|money:invoice.currency }}{% endif %}</strong></td></tr>
+        </tbody>
+    </table>
+    {% if payments %}
+    <div class="alert alert-success" style="margin: 20px 0 0;">
+        {% for p in payments %}<p>Paid {{ p.amount|money:p.currency }} on {{ p.paid_at|date:"d M Y, H:i" }} · {{ p.get_method_display }}{% if p.channel %} ({{ p.channel }}){% endif %} · ref {{ p.reference }}</p>{% endfor %}
+    </div>
+    {% endif %}
+</article>

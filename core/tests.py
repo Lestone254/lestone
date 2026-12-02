@@ -159,7 +159,7 @@ class BackupTests(TransactionTestCase):
 
     def test_old_copies_are_pruned(self):
         self.backups.mkdir()
-        old, recent = self.backups / "site-20200101-0300.tar.gz", self.backups / "site-20200102-0300.tar.gz"
+        old, recent = self.backups / "site-20200101-030000.tar.gz", self.backups / "site-20200102-030000.tar.gz"
         old.write_bytes(b"x")
         recent.write_bytes(b"x")
         stale = time.time() - 15 * 86400

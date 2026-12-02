@@ -291,6 +291,7 @@ class FileTests(PortalTestCase):
         self.client.post(reverse("portal:upload", args=[self.project.pk]),
                          {"file": SimpleUploadedFile("brief.pdf", b"%PDF-1 hello"), "note": "Brief"})
         f = ProjectFile.objects.get()
+        self.assertTrue(f.file.path.startswith(TMP_MEDIA))  # never the real client-files folder
         resp = self.client.get(reverse("portal:download", args=[f.pk]))
         self.assertEqual(b"".join(resp.streaming_content), b"%PDF-1 hello")
         other = User.objects.create_user("x@example.com", password="x")

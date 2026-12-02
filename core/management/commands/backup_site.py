@@ -24,7 +24,7 @@ class Command(BaseCommand):
             raise CommandError("backup_site only knows how to copy a SQLite database.")
         out_dir = Path(settings.BACKUP_DIR)
         out_dir.mkdir(parents=True, exist_ok=True)
-        stamp = timezone.localtime().strftime("%Y%m%d-%H%M")
+        stamp = timezone.localtime().strftime("%Y%m%d-%H%M%S")
         archive = out_dir / f"site-{stamp}.tar.gz"
 
         with tempfile.TemporaryDirectory() as tmp:

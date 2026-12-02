@@ -11,9 +11,22 @@ from django.db.models import Sum
 from django.utils import timezone
 
 
+class PrivateStorage(FileSystemStorage):
+    """Client files live outside the web root and are only served through a permission-checked view.
+
+    The folder is read from settings on use, not once at startup, so tests can point it elsewhere."""
+
+    @property
+    def base_location(self):
+        return settings.PRIVATE_MEDIA_ROOT
+
+    @property
+    def location(self):
+        return os.path.abspath(self.base_location)
+
+
 def private_storage():
-    """Client files live outside the web root and are only served through a permission-checked view."""
-    return FileSystemStorage(location=settings.PRIVATE_MEDIA_ROOT)
+    return PrivateStorage()
 
 
 def project_file_path(instance, filename):

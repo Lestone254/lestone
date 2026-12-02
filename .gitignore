@@ -6,3 +6,4 @@ db.sqlite3
 stderr.log
 tmp/
 private_media/
+staticfiles/

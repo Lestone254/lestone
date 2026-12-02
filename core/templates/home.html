@@ -334,8 +334,8 @@
 
         <div class="hero-cta">
             <a href="{% url 'project_list' %}" class="btn-primary">View My Projects</a>
-            {% if profile.cv %}
-            <a href="{{ profile.cv.url }}" class="btn-outline">Download CV</a>
+            {% if profile.cv_url %}
+            <a href="{{ profile.cv_url }}" target="_blank" rel="noopener" class="btn-outline">Download CV</a>
             {% else %}
             <a href="#contact" class="btn-outline">Get In Touch</a>
             {% endif %}
@@ -427,7 +427,7 @@
             <div class="pitch-card">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px;">
                     <span class="material-symbols-outlined" style="font-size: 32px; color: var(--accent);">{{ item.icon }}</span>
-                    <span class="edu-status{% if item.status == 'Completed' %} done{% endif %}">{{ item.status }}</span>
+                    <span class="edu-status{% if item.status == 'completed' %} done{% endif %}">{{ item.get_status_display }}</span>
                 </div>
                 <h4 class="font-display" style="font-size: 17px; font-weight: 700; margin-bottom: 8px; color: #111827;">{{ item.title }}</h4>
                 <p style="font-size: 14px; color: var(--text-muted); line-height: 1.6; font-weight: 300;">{{ item.detail }}</p>
@@ -564,9 +564,9 @@
                     <span class="material-symbols-outlined" style="font-size: 22px;">mail</span>{{ profile.email }}
                 </a>
                 <div class="contact-links" style="display: flex; gap: 24px; margin-top: 20px; flex-wrap: wrap;">
-                    <a href="{{ profile.linkedin }}" target="_blank" rel="noopener" style="font-size: 14px; color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.7)'">LinkedIn</a>
-                    <a href="{{ profile.github }}" target="_blank" rel="noopener" style="font-size: 14px; color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.7)'">GitHub</a>
-                    <a href="{{ profile.data_portfolio }}" target="_blank" rel="noopener" style="font-size: 14px; color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.7)'">Data Portfolio</a>
+                    {% if profile.linkedin %}<a href="{{ profile.linkedin }}" target="_blank" rel="noopener" style="font-size: 14px; color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.7)'">LinkedIn</a>{% endif %}
+                    {% if profile.github %}<a href="{{ profile.github }}" target="_blank" rel="noopener" style="font-size: 14px; color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.7)'">GitHub</a>{% endif %}
+                    {% if profile.data_portfolio %}<a href="{{ profile.data_portfolio }}" target="_blank" rel="noopener" style="font-size: 14px; color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.7)'">Data Portfolio</a>{% endif %}
                 </div>
             </div>
             <div class="contact-form-box">

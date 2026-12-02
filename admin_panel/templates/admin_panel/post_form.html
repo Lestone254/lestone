@@ -1,0 +1,93 @@
+{% extends "admin_panel/base.html" %}
+{% block title %}{% if post %}Edit post{% else %}New post{% endif %}{% endblock %}
+{% block page_title %}{% if post %}{{ post.title }}{% else %}New post{% endif %}{% endblock %}
+{% block page_subtitle %}{% if post %}Last saved {{ post.updated_at|date:"d M Y, H:i" }}{% else %}Write in Markdown; the preview shows how it will look{% endif %}{% endblock %}
+
+{% block content %}
+<form method="post" novalidate>
+    {% csrf_token %}
+    <div class="grid" style="grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); align-items: start;" id="post-grid">
+        <div class="card card-pad">
+            {% include "admin_panel/partials/field.html" with field=form.title %}
+            <div class="field">
+                <div class="row spread" style="margin-bottom: 6px;">
+                    <label for="{{ form.body.id_for_label }}" style="margin: 0;">Post</label>
+                    <div class="tabs" role="tablist">
+                        <button type="button" class="tab on" id="tab-write" role="tab" aria-selected="true" onclick="showPane('write')">Write</button>
+                        <button type="button" class="tab" id="tab-preview" role="tab" aria-selected="false" onclick="showPane('preview')">Preview</button>
+                    </div>
+                </div>
+                <div id="pane-write">{{ form.body }}</div>
+                <div id="pane-preview" class="prose card-pad" style="display: none; border: 1px solid var(--line); border-radius: 8px; min-height: 300px;"></div>
+                <p class="help">## Heading · **bold** · *italic* · [link text](https://…) · - list item · &gt; quote · ```code```</p>
+                {% for e in form.body.errors %}<p class="error">{{ e }}</p>{% endfor %}
+            </div>
+        </div>
+
+        <div class="stack">
+            <div class="card card-pad">
+                <h3 class="section-label">Publishing</h3>
+                {% include "admin_panel/partials/field.html" with field=form.is_published %}
+                {% include "admin_panel/partials/field.html" with field=form.published_at %}
+                <div class="row" style="margin-top: 22px;">
+                    <button class="btn btn-primary" name="save">Save</button>
+                    <button class="btn btn-light" name="continue">Save and keep editing</button>
+                </div>
+                {% if post and post.status != "draft" %}<p style="margin-top: 14px;"><a class="link small" href="{{ post.get_absolute_url }}" target="_blank" rel="noopener">View on site →</a></p>
+                {% elif post %}<p style="margin-top: 14px;"><a class="link small" href="{{ post.get_absolute_url }}" target="_blank" rel="noopener">Preview draft on site →</a></p>{% endif %}
+            </div>
+            <div class="card card-pad">
+                <h3 class="section-label">Details</h3>
+                {% include "admin_panel/partials/field.html" with field=form.topic %}
+                <datalist id="topic-list">{% for t in form.topic_suggestions %}<option value="{{ t }}">{% endfor %}</datalist>
+                {% include "admin_panel/partials/field.html" with field=form.excerpt %}
+                {% include "admin_panel/partials/field.html" with field=form.slug %}
+            </div>
+        </div>
+    </div>
+</form>
+{% if post %}
+<form method="post" action="{% url 'admin_panel:post_action' post.pk %}" style="margin-top: 20px;">
+    {% csrf_token %}
+    <button class="btn btn-danger" name="action" value="delete" data-confirm="Delete “{{ post.title }}” for good? This can't be undone.">
+        <span class="material-symbols-outlined" aria-hidden="true">delete</span>Delete post</button>
+</form>
+{% endif %}
+{% endblock %}
+
+{% block extra_head %}
+<style>@media (max-width: 860px) { #post-grid { grid-template-columns: 1fr !important; } }</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    async function showPane(which) {
+        const preview = which === 'preview';
+        document.getElementById('pane-write').style.display = preview ? 'none' : '';
+        document.getElementById('pane-preview').style.display = preview ? '' : 'none';
+        for (const id of ['write', 'preview']) {
+            const tab = document.getElementById('tab-' + id);
+            tab.classList.toggle('on', id === which);
+            tab.setAttribute('aria-selected', id === which);
+        }
+        if (!preview) return;
+        const pane = document.getElementById('pane-preview');
+        pane.textContent = 'Loading preview…';
+        const body = new URLSearchParams({
+            text: document.getElementById('{{ form.body.id_for_label }}').value,
+            csrfmiddlewaretoken: document.querySelector('[name=csrfmiddlewaretoken]').value,
+        });
+        try {
+            const r = await fetch('{% url "admin_panel:markdown_preview" %}', { method: 'POST', body });
+            pane.innerHTML = r.ok ? await r.text() : '<p>Preview failed. Try again.</p>';
+        } catch (e) {
+            pane.innerHTML = '<p>Preview failed. Check your connection.</p>';
+        }
+    }
+    // Warn before leaving with unsaved changes.
+    let dirty = false;
+    document.querySelector('form').addEventListener('input', () => { dirty = true; });
+    document.querySelector('form').addEventListener('submit', () => { dirty = false; });
+    window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+</script>
+{% endblock %}

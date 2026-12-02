@@ -1,0 +1,55 @@
+{% extends "admin_panel/base.html" %}
+{% block title %}Profile & education{% endblock %}
+{% block page_title %}Profile &amp; education{% endblock %}
+{% block page_subtitle %}The text about you on the home page{% endblock %}
+
+{% block content %}
+<div class="grid" style="grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); align-items: start;" id="profile-grid">
+    <form method="post" class="card card-pad" novalidate>
+        {% csrf_token %}
+        <h3 class="section-label">About you</h3>
+        {% include "admin_panel/partials/field.html" with field=form.tagline %}
+        {% include "admin_panel/partials/field.html" with field=form.bio_short %}
+        {% include "admin_panel/partials/field.html" with field=form.bio_long %}
+        {% include "admin_panel/partials/field.html" with field=form.bio_extra %}
+        <h3 class="section-label" style="margin-top: 28px;">Highlights &amp; skills</h3>
+        {% include "admin_panel/partials/field.html" with field=form.stats %}
+        {% include "admin_panel/partials/field.html" with field=form.skills %}
+        <h3 class="section-label" style="margin-top: 28px;">Links</h3>
+        <div class="grid grid-2">
+            {% include "admin_panel/partials/field.html" with field=form.linkedin_url %}
+            {% include "admin_panel/partials/field.html" with field=form.github_url %}
+            {% include "admin_panel/partials/field.html" with field=form.data_portfolio_url %}
+            {% include "admin_panel/partials/field.html" with field=form.cv_url %}
+        </div>
+        <div class="row" style="margin-top: 24px;">
+            <button class="btn btn-primary">Save profile</button>
+            <a class="link small" href="/#bio" target="_blank" rel="noopener">See it on the site →</a>
+        </div>
+    </form>
+
+    <section class="card">
+        <div class="card-head">
+            <h3>Education &amp; training</h3>
+            <a class="btn btn-primary" href="{% url 'admin_panel:education_create' %}"><span class="material-symbols-outlined" aria-hidden="true">add</span>Add</a>
+        </div>
+        <div class="list">
+            {% for e in education %}
+            <a class="list-item" href="{% url 'admin_panel:education_edit' e.pk %}">
+                <div class="row" style="flex-wrap: nowrap; align-items: flex-start;">
+                    <span class="material-symbols-outlined" style="color: var(--accent);" aria-hidden="true">{{ e.icon }}</span>
+                    <div style="min-width: 0; flex: 1;">
+                        <div class="row spread"><strong>{{ e.title }}</strong>
+                            <span class="badge {% if e.status == 'completed' %}tone-green{% else %}tone-amber{% endif %}">{{ e.get_status_display }}</span></div>
+                        <p class="muted small">{{ e.detail }}</p>
+                    </div>
+                </div>
+            </a>
+            {% empty %}
+            <p class="muted" style="padding: 28px; text-align: center;">Nothing added yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}
+{% block extra_head %}<style>@media (max-width: 960px) { #profile-grid { grid-template-columns: 1fr !important; } }</style>{% endblock %}

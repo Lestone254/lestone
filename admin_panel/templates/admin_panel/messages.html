@@ -1,0 +1,76 @@
+{% extends "admin_panel/base.html" %}
+{% block title %}Messages{% endblock %}
+{% block page_title %}Messages{% endblock %}
+{% block page_subtitle %}Sent through the contact form on the home page{% endblock %}
+
+{% block content %}
+<div class="card card-pad stack" style="margin-bottom: 20px;">
+    <div class="tabs">
+        {% for key, label, n in tabs %}
+        <a href="?show={{ key }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}" class="tab {% if show == key %}on{% endif %}">{{ label }} <span class="small">({{ n }})</span></a>
+        {% endfor %}
+    </div>
+    <form method="get" class="row">
+        <input type="hidden" name="show" value="{{ show }}">
+        <input class="input" style="flex: 1; min-width: 12rem;" type="search" name="q" value="{{ q }}" maxlength="100" placeholder="Name, email, subject or text" aria-label="Search messages">
+        <button class="btn btn-dark">Search</button>
+    </form>
+</div>
+
+{% if opened %}
+<section class="card card-pad" style="margin-bottom: 20px; border-color: #bfdbfe;">
+    <div class="row spread" style="align-items: flex-start;">
+        <div style="min-width: 0;">
+            <h3 style="font-size: 18px;">{{ opened.subject|default:"(no subject)" }}</h3>
+            <p class="muted">{{ opened.name }} · <a class="link" href="mailto:{{ opened.email }}">{{ opened.email }}</a> · {{ opened.created_at|date:"d M Y, H:i" }}</p>
+        </div>
+        <div class="row">
+            {% if opened.handled %}<span class="badge tone-green">Handled</span>{% else %}<span class="badge tone-red">New</span>{% endif %}
+            {% if not opened.email_sent %}<span class="badge tone-orange" title="The notification email to you failed; the message is only here.">Email not sent</span>{% endif %}
+        </div>
+    </div>
+    <p class="pre" style="margin-top: 18px; font-size: 15px;">{{ opened.message }}</p>
+
+    {% if opened.reply_text %}
+    <div class="alert alert-success" style="margin: 20px 0 0;">
+        <p style="font-weight: 600;">You replied on {{ opened.replied_at|date:"d M Y, H:i" }}</p>
+        <p class="pre" style="margin-top: 4px; color: var(--ink);">{{ opened.reply_text }}</p>
+    </div>
+    {% endif %}
+
+    <form method="post" action="{% url 'admin_panel:message_action' opened.pk %}" style="margin-top: 20px;">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <div class="field">
+            <label for="reply">{% if opened.reply_text %}Send another reply{% else %}Reply by email to {{ opened.email }}{% endif %}</label>
+            <textarea id="reply" name="reply" rows="6" required minlength="5" maxlength="5000"></textarea>
+            <p class="help">Sent from lestone@mandieka.co.ke with their message quoted underneath. Their replies come to your inbox.</p>
+        </div>
+        <div class="row" style="margin-top: 14px;">
+            <button class="btn btn-primary" name="action" value="reply"><span class="material-symbols-outlined" aria-hidden="true">send</span>Send reply</button>
+        </div>
+    </form>
+    <form method="post" action="{% url 'admin_panel:message_action' opened.pk %}" class="row" style="margin-top: 12px;">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button class="btn btn-light" name="action" value="handled" formnovalidate>{% if opened.handled %}Mark as new{% else %}Mark handled without replying{% endif %}</button>
+        <button class="btn btn-danger" name="action" value="delete" formnovalidate data-confirm="Delete this message for good? This can't be undone.">Delete</button>
+    </form>
+</section>
+{% endif %}
+
+<div class="card">
+    <div class="list">
+        {% for m in page %}
+        <a class="list-item {% if opened and opened.pk == m.pk %}on{% endif %}" href="?show={{ show }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}{% if page.number > 1 %}&amp;page={{ page.number }}{% endif %}&amp;open={{ m.pk }}">
+            <div class="row spread" style="flex-wrap: nowrap;">
+                <strong class="truncate">{% if not m.handled %}<span class="dot" aria-label="New"></span>{% endif %}{{ m.subject|default:"(no subject)" }}</strong>
+                <span class="muted small" style="white-space: nowrap;">{{ m.created_at|date:"d M, H:i" }}</span>
+            </div>
+            <p class="muted truncate">{{ m.name }} · {{ m.email }}{% if m.reply_text %} · replied{% endif %} — {{ m.message|truncatechars:90 }}</p>
+        </a>
+        {% empty %}
+        <p class="muted" style="padding: 40px; text-align: center;">Nothing here.</p>
+        {% endfor %}
+    </div>
+</div>
+{% include "admin_panel/partials/pager.html" %}
+{% endblock %}

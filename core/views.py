@@ -9,7 +9,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 
 from .forms import ContactForm
-from .models import Post, Project
+from .models import Education, Post, Project, SiteProfile
 
 logger = logging.getLogger(__name__)
 
@@ -20,85 +20,25 @@ logger = logging.getLogger(__name__)
 
 def _get_profile():
     """
-    Central place for your personal profile data.
-    Projects and blog posts live in the database (edit them in /admin/);
-    the text about you lives here.
+    Your profile as the templates use it. The text is edited in the admin
+    panel (/admin-panel/profile/) and stored in SiteProfile.
     """
+    p = SiteProfile.load() or SiteProfile()
     return {
         "name": "Lestone Mandieka",
-        "tagline": "Engineering processes, data and software that work.",
-        "bio_short": (
-            "Industrial engineer turned data and software builder. I hold a BEng in Industrial "
-            "and Textile Engineering, I'm studying for an MSc in Industrial Engineering, and I'm "
-            "training in Data Analytics and Data Engineering with ALX — while building and "
-            "running live web platforms in Kenya."
-        ),
-        "bio_long": (
-            "My background is in industrial engineering: understanding how work flows, where it "
-            "gets stuck and how to measure it. I now apply that same thinking to data and "
-            "software — cleaning and analysing data with SQL and Python, designing pipelines that "
-            "move it reliably, and building the Django platforms that produce it."
-        ),
-        "bio_extra": (
-            "I have designed, built and deployed two production platforms: Nywele Nyumbani, a "
-            "home hair and beauty booking service, and KujaConnect, a marketplace for personalised "
-            "celebrity video messages with escrowed payments. Both run on Django with mobile apps "
-            "for the service providers. I'm especially interested in using data to help creative "
-            "and service businesses understand their customers and grow."
-        ),
+        "tagline": p.tagline,
+        "bio_short": p.bio_short,
+        "bio_long": p.bio_long,
+        "bio_extra": p.bio_extra,
         "email": settings.CONTACT_EMAIL,
-        "linkedin": "https://www.linkedin.com/in/lestone-mandieka",
-        "github": "https://github.com/Lestone254",
-        "data_portfolio": "https://datascienceportfol.io/lestonemandieka",
-        # Shown under the hero heading
-        "stats": [
-            ("2", "Live platforms built"),
-            ("BEng", "Industrial & Textile Eng."),
-            ("MSc", "Industrial Eng. — ongoing"),
-        ],
+        "linkedin": p.linkedin_url,
+        "github": p.github_url,
+        "data_portfolio": p.data_portfolio_url,
+        "stats": p.stats_list,
+        "skills": p.skills_dict,
+        "cv_url": p.cv_url,
         # Set to None when you don't have a photo yet
         "photo": None,
-        # Set to None when you don't have a CV file yet
-        "cv": None,
-    }
-
-
-def _get_education():
-    """Degrees and programmes, newest first."""
-    return [
-        {
-            "title": "MSc. Industrial Engineering",
-            "status": "In progress",
-            "detail": "Operations, systems optimisation and data-driven decision making.",
-            "icon": "school",
-        },
-        {
-            "title": "ALX Data Engineering",
-            "status": "In progress",
-            "detail": "Data pipelines, ETL, data modelling and warehousing with Python and SQL.",
-            "icon": "storage",
-        },
-        {
-            "title": "ALX Data Analytics",
-            "status": "In progress",
-            "detail": "Spreadsheets, SQL, Python and dashboards to turn data into decisions.",
-            "icon": "monitoring",
-        },
-        {
-            "title": "BEng. Industrial and Textile Engineering",
-            "status": "Completed",
-            "detail": "Production systems, quality, process improvement and textile technology.",
-            "icon": "precision_manufacturing",
-        },
-    ]
-
-
-def _get_skills():
-    """Skill tags shown in the Bio section, grouped."""
-    return {
-        "Data": ["SQL", "Python", "Pandas", "Data Analysis", "Data Visualisation", "ETL & Data Pipelines", "Data Modelling"],
-        "Software": ["Django", "REST APIs", "MySQL & PostgreSQL", "React Native (Expo)", "M-Pesa & Paystack", "Linux & cPanel"],
-        "Engineering": ["Process Improvement", "Operations Analysis", "Quality Management", "Production Planning"],
     }
 
 
@@ -111,10 +51,11 @@ def home(request):
     Landing page — hero, bio, education, featured projects, latest posts,
     pitch and contact sections all on one page.
     """
+    profile = _get_profile()
     context = {
-        "profile": _get_profile(),
-        "skills": _get_skills(),
-        "education": _get_education(),
+        "profile": profile,
+        "skills": profile["skills"],
+        "education": Education.objects.all(),
         "projects": Project.objects.filter(is_published=True, featured=True)[:6],
         "posts": Post.objects.live()[:3],
         "form": ContactForm(),

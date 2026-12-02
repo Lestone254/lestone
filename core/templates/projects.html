@@ -23,6 +23,7 @@
     <p class="card-text" style="margin-top: 40px;">Projects are on their way.</p>
     {% endfor %}
 
+    {% if profile.data_portfolio %}
     <div class="pitch-card" style="margin-top: 56px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px;">
         <div>
             <h3 class="card-title">More data projects</h3>
@@ -30,5 +31,6 @@
         </div>
         <a href="{{ profile.data_portfolio }}" target="_blank" rel="noopener" class="btn-primary">Open Data Portfolio</a>
     </div>
+    {% endif %}
 </div>
 {% endblock %}

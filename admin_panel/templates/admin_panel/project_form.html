@@ -1,0 +1,45 @@
+{% extends "admin_panel/base.html" %}
+{% block title %}{% if project %}Edit project{% else %}New project{% endif %}{% endblock %}
+{% block page_title %}{% if project %}{{ project.title }}{% else %}New project{% endif %}{% endblock %}
+{% block page_subtitle %}How it appears on the home page and /projects/{% endblock %}
+
+{% block content %}
+<form method="post" class="card card-pad" style="max-width: 820px;" novalidate>
+    {% csrf_token %}
+    <div class="grid grid-2">
+        {% include "admin_panel/partials/field.html" with field=form.title %}
+        {% include "admin_panel/partials/field.html" with field=form.category %}
+    </div>
+    <div style="margin-top: 18px;">
+    {% include "admin_panel/partials/field.html" with field=form.summary %}
+    {% include "admin_panel/partials/field.html" with field=form.description %}
+    {% include "admin_panel/partials/field.html" with field=form.tech %}
+    </div>
+    <div class="grid grid-2" style="margin-top: 18px;">
+        {% include "admin_panel/partials/field.html" with field=form.live_url %}
+        {% include "admin_panel/partials/field.html" with field=form.repo_url %}
+        <div class="field">
+            <label for="{{ form.icon.id_for_label }}">Icon <span class="material-symbols-outlined" id="icon-preview" style="color: var(--accent);" aria-hidden="true">{{ form.icon.value|default:"code" }}</span></label>
+            {{ form.icon }}
+            <p class="help">A Material Symbols name, e.g. code, monitoring, factory, videocam. <a class="link" href="https://fonts.google.com/icons" target="_blank" rel="noopener">Browse icons</a></p>
+            {% for e in form.icon.errors %}<p class="error">{{ e }}</p>{% endfor %}
+        </div>
+        {% include "admin_panel/partials/field.html" with field=form.order %}
+    </div>
+    <div class="row" style="margin-top: 18px; gap: 24px;">
+        {% include "admin_panel/partials/field.html" with field=form.featured %}
+        {% include "admin_panel/partials/field.html" with field=form.is_published %}
+    </div>
+    <div class="row" style="margin-top: 24px;">
+        <button class="btn btn-primary">Save project</button>
+        <a class="btn btn-light" href="{% url 'admin_panel:projects' %}">Cancel</a>
+    </div>
+</form>
+{% endblock %}
+{% block extra_js %}
+<script>
+    document.getElementById('{{ form.icon.id_for_label }}').addEventListener('input', e => {
+        document.getElementById('icon-preview').textContent = e.target.value.trim() || 'code';
+    });
+</script>
+{% endblock %}

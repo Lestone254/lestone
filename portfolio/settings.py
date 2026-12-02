@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'tailwind',
     'theme',
     'core',
+    'admin_panel',
 ]
 
 TAILWIND_APP_NAME = "theme"
@@ -81,6 +82,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'admin_panel.context_processors.panel',
             ],
         },
     },
@@ -155,6 +157,8 @@ STORAGES = {
 # Tests don't run collectstatic, so they can't use the hashed manifest.
 if 'test' in sys.argv:
     STORAGES['staticfiles'] = {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'}
+
+LOGIN_URL = 'admin_panel:login'
 
 CSRF_TRUSTED_ORIGINS = ['https://mandieka.co.ke', 'https://www.mandieka.co.ke']
 if not DEBUG:

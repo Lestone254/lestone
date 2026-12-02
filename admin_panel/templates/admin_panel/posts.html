@@ -1,0 +1,54 @@
+{% extends "admin_panel/base.html" %}
+{% block title %}Blog posts{% endblock %}
+{% block page_title %}Blog posts{% endblock %}
+{% block page_subtitle %}Write, schedule and publish posts for mandieka.co.ke/blog{% endblock %}
+
+{% block content %}
+<div class="card card-pad stack" style="margin-bottom: 20px;">
+    <div class="row spread">
+        <div class="tabs">
+            {% for key, label, n in tabs %}
+            <a href="?show={{ key }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}" class="tab {% if show == key %}on{% endif %}">{{ label }} <span class="small">({{ n }})</span></a>
+            {% endfor %}
+        </div>
+        <a class="btn btn-primary" href="{% url 'admin_panel:post_create' %}"><span class="material-symbols-outlined" aria-hidden="true">add</span>New post</a>
+    </div>
+    <form method="get" class="row">
+        <input type="hidden" name="show" value="{{ show }}">
+        <input class="input" style="flex: 1; min-width: 12rem;" type="search" name="q" value="{{ q }}" maxlength="100" placeholder="Search title, topic or text" aria-label="Search posts">
+        <button class="btn btn-dark">Search</button>
+    </form>
+</div>
+
+<div class="card table-wrap">
+    <table class="table">
+        <thead><tr><th>Title</th><th class="hide-md">Topic</th><th>Status</th><th class="hide-sm">Date</th><th style="text-align: right;">Actions</th></tr></thead>
+        <tbody>
+        {% for post in page %}
+        <tr>
+            <td style="max-width: 0; width: 60%;"><a class="link truncate" style="display: block;" href="{% url 'admin_panel:post_edit' post.pk %}">{{ post.title }}</a>
+                <span class="muted small">{{ post.reading_minutes }} min read</span></td>
+            <td class="hide-md">{{ post.topic|default:"—" }}</td>
+            <td>{% include "admin_panel/partials/post_status.html" %}</td>
+            <td class="hide-sm muted" style="white-space: nowrap;">{{ post.published_at|date:"j M Y" }}</td>
+            <td style="text-align: right; white-space: nowrap;">
+                {% if post.status != "draft" %}<a class="btn-icon" href="{{ post.get_absolute_url }}" target="_blank" rel="noopener" title="View on site" aria-label="View {{ post.title }} on the site"><span class="material-symbols-outlined">open_in_new</span></a>{% endif %}
+                <form class="inline" method="post" action="{% url 'admin_panel:post_action' post.pk %}">
+                    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    {% if post.is_published %}
+                    <button class="btn-icon" name="action" value="unpublish" title="Turn back into a draft" aria-label="Unpublish {{ post.title }}"><span class="material-symbols-outlined">visibility_off</span></button>
+                    {% else %}
+                    <button class="btn-icon" name="action" value="publish" title="Publish now" aria-label="Publish {{ post.title }}"><span class="material-symbols-outlined">publish</span></button>
+                    {% endif %}
+                    <button class="btn-icon" name="action" value="delete" title="Delete" aria-label="Delete {{ post.title }}" data-confirm="Delete “{{ post.title }}” for good? This can't be undone."><span class="material-symbols-outlined">delete</span></button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="muted" style="text-align: center; padding: 40px;">No posts here.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include "admin_panel/partials/pager.html" %}
+{% endblock %}

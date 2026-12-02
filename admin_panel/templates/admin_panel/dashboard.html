@@ -1,0 +1,62 @@
+{% extends "admin_panel/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Welcome back, {{ request.user.get_full_name|default:request.user.get_username }}!{% endblock %}
+
+{% block content %}
+<section style="margin-bottom: 28px;" aria-labelledby="attention-title">
+    <h3 id="attention-title" class="section-label">Needs attention</h3>
+    <div class="grid grid-4">
+        {% for a in attention %}
+        <a href="{% url a.url %}{{ a.query|default:'' }}" class="card tile {% if not a.count %}zero{% endif %}">
+            <span class="material-symbols-outlined icon-box {% if a.count %}tone-{{ a.tone }}{% else %}tone-gray{% endif %}" aria-hidden="true">{{ a.icon }}</span>
+            <span><span class="num"{% if not a.count %} style="color: #9ca3af;"{% endif %}>{{ a.count }}</span><span class="lbl">{{ a.label }}</span></span>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<div class="grid grid-4" style="margin-bottom: 28px;">
+    {% for label, num, icon, tone in stats %}
+    <div class="card stat">
+        <div><p class="lbl">{{ label }}</p><p class="num">{{ num }}</p></div>
+        <span class="material-symbols-outlined icon-box tone-{{ tone }}" aria-hidden="true">{{ icon }}</span>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="grid grid-2">
+    <section class="card">
+        <div class="card-head">
+            <h3>New messages</h3>
+            <a class="link small" href="{% url 'admin_panel:messages' %}">Open inbox →</a>
+        </div>
+        <div class="list">
+            {% for m in recent_messages %}
+            <a class="list-item" href="{% url 'admin_panel:messages' %}?open={{ m.pk }}">
+                <div class="row spread"><strong class="truncate">{{ m.subject|default:"(no subject)" }}</strong><span class="muted small">{{ m.created_at|date:"d M, H:i" }}</span></div>
+                <p class="muted truncate">{{ m.name }} · {{ m.email }}</p>
+            </a>
+            {% empty %}
+            <p class="muted" style="padding: 28px; text-align: center;">No new messages.</p>
+            {% endfor %}
+        </div>
+    </section>
+    <section class="card">
+        <div class="card-head">
+            <h3>Recent posts</h3>
+            <a class="btn btn-primary" href="{% url 'admin_panel:post_create' %}"><span class="material-symbols-outlined" aria-hidden="true">add</span>New post</a>
+        </div>
+        <div class="list">
+            {% for p in recent_posts %}
+            <a class="list-item" href="{% url 'admin_panel:post_edit' p.pk %}">
+                <div class="row spread"><strong class="truncate">{{ p.title }}</strong>{% include "admin_panel/partials/post_status.html" with post=p %}</div>
+                <p class="muted small">{{ p.topic|default:"No topic" }} · {{ p.published_at|date:"d M Y" }}</p>
+            </a>
+            {% empty %}
+            <p class="muted" style="padding: 28px; text-align: center;">No posts yet. <a class="link" href="{% url 'admin_panel:post_create' %}">Write your first one</a>.</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

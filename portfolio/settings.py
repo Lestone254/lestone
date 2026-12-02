@@ -176,6 +176,8 @@ if not DEBUG:
 # Email: the contact form sends to CONTACT_EMAIL. On cPanel the local mail
 # server accepts mail on localhost:25; locally it is printed to the console.
 CONTACT_EMAIL = 'lestone@mandieka.co.ke'
+# Unhandled errors on the live site (DEBUG off) are emailed here with the traceback.
+ADMINS = [CONTACT_EMAIL]
 DEFAULT_FROM_EMAIL = 'Lestone Mandieka <lestone@mandieka.co.ke>'
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 if DEBUG:
@@ -200,6 +202,12 @@ PAYMENT_INSTRUCTIONS = os.environ.get(
 SITE_URL = os.environ.get('SITE_URL', 'https://mandieka.co.ke')  # for links in emails sent without a request
 BUSINESS_NAME = 'Lestone Mandieka'
 BUSINESS_LOCATION = 'Nairobi, Kenya'
+
+# Nightly `manage.py backup_site`: copies kept on the server, and emailed to CONTACT_EMAIL
+# when the archive is small enough to attach.
+BACKUP_DIR = Path(os.environ.get('BACKUP_DIR', BASE_DIR.parent / 'backups' / 'my_portofolio'))
+BACKUP_KEEP_DAYS = 14
+BACKUP_EMAIL_MAX_MB = 15
 
 LOGGING = {
     'version': 1,

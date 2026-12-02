@@ -1,8 +1,17 @@
+import io
+import os
+import shutil
+import sqlite3
+import tarfile
+import tempfile
+import time
 from datetime import timedelta
+from pathlib import Path
 
 from django.contrib.auth import get_user_model
 from django.core import mail
-from django.test import TestCase, override_settings
+from django.core.management import call_command
+from django.test import TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -116,3 +125,52 @@ class ContactTests(TestCase):
         self.assertContains(resp, "Your message has been sent")
         self.assertFalse(ContactMessage.objects.exists())
         self.assertEqual(mail.outbox, [])
+
+
+class BackupTests(TransactionTestCase):
+    # Not TestCase: SQLite can't back up a connection while the test's transaction is open.
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        (self.tmp / "private").mkdir()
+        (self.tmp / "private" / "contract.pdf").write_bytes(b"%PDF")
+        self.backups = self.tmp / "backups"
+        self.settings_cm = override_settings(BACKUP_DIR=self.backups, MEDIA_ROOT=self.tmp / "media",
+                                             PRIVATE_MEDIA_ROOT=self.tmp / "private")
+        self.settings_cm.enable()
+        self.addCleanup(self.settings_cm.disable)
+
+    def run_backup(self, *args):
+        call_command("backup_site", *args, stdout=io.StringIO())
+        return sorted(self.backups.glob("site-*.tar.gz"))
+
+    def test_archive_holds_a_readable_database_and_client_files(self):
+        Project.objects.create(title="Backed up", summary="x")
+        [archive] = self.run_backup()
+        with tarfile.open(archive) as tar:
+            self.assertIn("private_media/contract.pdf", tar.getnames())
+            tar.extract("db.sqlite3", self.tmp, filter="data")
+        db = sqlite3.connect(self.tmp / "db.sqlite3")
+        self.assertEqual(db.execute("select count(*) from core_project where title='Backed up'").fetchone(), (1,))
+        db.close()
+        self.assertEqual(oct(archive.stat().st_mode & 0o777), "0o600")
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].attachments[0][0], archive.name)
+
+    def test_old_copies_are_pruned(self):
+        self.backups.mkdir()
+        old, recent = self.backups / "site-20200101-0300.tar.gz", self.backups / "site-20200102-0300.tar.gz"
+        old.write_bytes(b"x")
+        recent.write_bytes(b"x")
+        stale = time.time() - 15 * 86400
+        os.utime(old, (stale, stale))
+        archives = self.run_backup("--no-email")
+        self.assertNotIn(old, archives)
+        self.assertIn(recent, archives)
+        self.assertEqual(mail.outbox, [])
+
+    @override_settings(BACKUP_EMAIL_MAX_MB=0)
+    def test_large_archive_is_not_attached(self):
+        self.run_backup()
+        self.assertEqual(mail.outbox[0].attachments, [])
+        self.assertIn("isn't attached", mail.outbox[0].body)

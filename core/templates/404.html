@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Page not found | Lestone Mandieka{% endblock %}
+
+{% block content %}
+<div class="page-shell" style="max-width: 720px; min-height: 60vh;">
+    <span class="eyebrow">404</span>
+    <h1 class="page-title">This page doesn't exist</h1>
+    <div class="section-line" style="margin-bottom: 20px;"></div>
+    <p class="card-text" style="margin-bottom: 28px;">The link may be old or mistyped.</p>
+    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+        <a href="{% url 'home' %}" class="btn-primary">Go home</a>
+        <a href="{% url 'post_list' %}" class="btn-outline">Read the blog</a>
+    </div>
+</div>
+{% endblock %}

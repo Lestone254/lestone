@@ -1,0 +1,23 @@
+{% load markdown_tags %}
+<article class="project-card">
+    <div class="card-body">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+            <span class="material-symbols-outlined" style="font-size: 32px; color: var(--accent);">{{ project.icon }}</span>
+            <span class="tech-tag">{{ project.get_category_display }}</span>
+        </div>
+        <h3 class="card-title">{{ project.title }}</h3>
+        <p class="card-text">{{ project.summary }}</p>
+        {% if show_description and project.description %}
+            <div class="prose" style="font-size: 15px; line-height: 1.7;">{{ project.description|markdown }}</div>
+        {% endif %}
+        {% if project.tech_list %}
+        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+            {% for t in project.tech_list %}<span class="tech-tag">{{ t }}</span>{% endfor %}
+        </div>
+        {% endif %}
+        <div class="card-links">
+            {% if project.live_url %}<a class="card-link" href="{{ project.live_url }}" target="_blank" rel="noopener">Visit <span class="material-symbols-outlined" style="font-size: 16px;">open_in_new</span></a>{% endif %}
+            {% if project.repo_url %}<a class="card-link" href="{{ project.repo_url }}" target="_blank" rel="noopener">Code <span class="material-symbols-outlined" style="font-size: 16px;">code</span></a>{% endif %}
+        </div>
+    </div>
+</article>

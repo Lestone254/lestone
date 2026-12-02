@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load markdown_tags %}
+
+{% block title %}{{ post.title }} | Lestone Mandieka{% endblock %}
+{% block meta_description %}{{ post.summary }}{% endblock %}
+
+{% block content %}
+<article class="page-shell" style="max-width: 780px;">
+    <a href="{% url 'post_list' %}" class="card-link" style="margin-bottom: 28px;"><span class="material-symbols-outlined" style="font-size: 18px;">arrow_back</span> All posts</a>
+    {% if not post.is_published %}
+    <div class="message-item message-info" style="margin-top: 16px;">Draft — only you can see this until it is published.</div>
+    {% endif %}
+    <div class="card-meta" style="margin-top: 20px;">
+        {% if post.topic %}<a href="{% url 'post_list' %}?topic={{ post.topic|urlencode }}" class="skill-tag" style="font-size: 12px; text-decoration: none;">{{ post.topic }}</a>{% endif %}
+        <span>{{ post.published_at|date:"j F Y" }}</span>
+        <span>&middot; {{ post.reading_minutes }} min read</span>
+    </div>
+    <h1 class="page-title" style="margin-top: 16px;">{{ post.title }}</h1>
+    <div class="section-line" style="margin-bottom: 36px;"></div>
+
+    <div class="prose">
+        {{ post.body|markdown }}
+    </div>
+
+    <div class="pitch-card" style="margin-top: 56px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;">
+        <div>
+            <h3 class="card-title">Lestone Mandieka</h3>
+            <p class="card-text">Industrial engineer working in data analytics, data engineering and software.</p>
+        </div>
+        <a href="{% url 'home' %}#contact" class="btn-primary">Get in touch</a>
+    </div>
+
+    {% if more %}
+    <h2 style="font-size: 22px; font-weight: 700; color: #111827; margin: 56px 0 20px;">More posts</h2>
+    <div class="card-grid">
+        {% for post in more %}{% include "partials/post_card.html" %}{% endfor %}
+    </div>
+    {% endif %}
+</article>
+{% endblock %}

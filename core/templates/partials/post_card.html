@@ -1,0 +1,12 @@
+<a class="project-card" href="{{ post.get_absolute_url }}">
+    <div class="card-body">
+        <div class="card-meta">
+            {% if post.topic %}<span class="skill-tag" style="font-size: 12px;">{{ post.topic }}</span>{% endif %}
+            <span>{{ post.published_at|date:"j M Y" }}</span>
+            <span>&middot; {{ post.reading_minutes }} min read</span>
+        </div>
+        <h3 class="card-title">{{ post.title }}</h3>
+        <p class="card-text">{{ post.summary }}</p>
+        <span class="card-link" style="margin-top: auto;">Read more <span class="material-symbols-outlined" style="font-size: 16px;">arrow_forward</span></span>
+    </div>
+</a>

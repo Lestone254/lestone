@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>{% block title %}Lestone | Portfolio{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Lestone Mandieka — industrial engineer working in data analytics, data engineering and software.{% endblock %}">
+    <link rel="alternate" type="application/rss+xml" title="Lestone Mandieka — Blog" href="{% url 'post_feed' %}">
     {% tailwind_css %}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -186,6 +188,53 @@
         .message-error   { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
         .message-info    { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
 
+        /* Page header used by inner pages (blog, projects) */
+        .page-shell { width: 100%; max-width: 1180px; margin: 0 auto; padding: 120px clamp(20px, 6vw, 80px) clamp(60px, 10vw, 100px); }
+        .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+        .page-title { font-size: clamp(30px, 5vw, 48px); font-weight: 800; letter-spacing: -0.03em; color: #111827; margin-top: 12px; }
+
+        /* Card grid for projects and posts */
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 20px; }
+        .card-body { padding: 26px; display: flex; flex-direction: column; gap: 12px; height: 100%; }
+        .card-title { font-size: 19px; font-weight: 700; color: #111827; letter-spacing: -0.02em; }
+        .card-text { font-size: 15px; color: var(--text-muted); line-height: 1.65; font-weight: 300; }
+        .card-meta { font-size: 13px; color: var(--text-muted); display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+        .card-links { margin-top: auto; display: flex; gap: 18px; flex-wrap: wrap; padding-top: 8px; }
+        .card-link { font-size: 14px; font-weight: 600; color: var(--primary); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+        .card-link:hover { text-decoration: underline; }
+        .tech-tag { font-size: 12px; padding: 2px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); }
+        a.project-card { text-decoration: none; color: inherit; display: block; }
+
+        /* Contact form */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .form-grid .full { grid-column: 1 / -1; }
+        .form-field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: inherit; }
+        .form-field input, .form-field textarea {
+            width: 100%; font: inherit; font-size: 15px; padding: 12px 14px; border-radius: 8px;
+            border: 1.5px solid var(--border); background: #fff; color: var(--text-base);
+        }
+        .form-field input:focus, .form-field textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(61, 90, 255, 0.15); }
+        .form-error { font-size: 13px; color: #b91c1c; margin-top: 4px; }
+        .hp-field { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+        @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+
+        /* Blog article text */
+        .prose { font-size: 17px; line-height: 1.8; color: #1f2937; }
+        .prose > * + * { margin-top: 1.1em; }
+        .prose h2 { font-size: 26px; font-weight: 700; margin-top: 1.8em; color: #111827; }
+        .prose h3 { font-size: 21px; font-weight: 700; margin-top: 1.5em; color: #111827; }
+        .prose a { color: var(--primary); text-decoration: underline; }
+        .prose ul { list-style: disc; padding-left: 1.4em; }
+        .prose ol { list-style: decimal; padding-left: 1.4em; }
+        .prose li + li { margin-top: 0.4em; }
+        .prose blockquote { border-left: 3px solid var(--accent); padding-left: 18px; color: var(--text-muted); font-style: italic; }
+        .prose code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; background: #eef2ff; padding: 2px 6px; border-radius: 4px; }
+        .prose pre { background: #0f172a; color: #e2e8f0; padding: 18px 20px; border-radius: 10px; overflow-x: auto; font-size: 14px; line-height: 1.6; }
+        .prose pre code { background: none; padding: 0; color: inherit; }
+        .prose img { max-width: 100%; border-radius: 10px; }
+        .prose table { width: 100%; border-collapse: collapse; font-size: 15px; }
+        .prose th, .prose td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; }
+
         /* Responsive Navbar */
         .nav-wrapper {
             display: flex;
@@ -311,20 +360,21 @@
     <nav class="nav-wrapper">
         <!-- Brand -->
         <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 700; color: var(--primary); letter-spacing: -0.04em; z-index: 1;">
-            {% block brand %}LESTONE{% endblock %}
+            <a href="{% url 'home' %}" style="color: inherit; text-decoration: none;">{% block brand %}LESTONE{% endblock %}</a>
         </div>
 
         <!-- Desktop links (hidden on mobile via CSS) -->
         <div class="nav-desktop-links">
             {% block nav_links %}
-            <a class="nav-link" href="#bio">Bio</a>
-            <a class="nav-link" href="#pitch">Why Me</a>
-            <a class="nav-link" href="#contact">Contact</a>
+            <a class="nav-link" href="{% url 'home' %}#bio">About</a>
+            <a class="nav-link" href="{% url 'project_list' %}">Projects</a>
+            <a class="nav-link" href="{% url 'post_list' %}">Blog</a>
+            <a class="nav-link" href="{% url 'home' %}#contact">Contact</a>
             {% endblock %}
         </div>
 
         <!-- Desktop CTA (hidden on mobile via CSS) -->
-        <a href="#contact" class="btn-primary nav-hire-btn" style="padding: 10px 24px; font-size: 13px;">Hire Me</a>
+        <a href="{% url 'home' %}#contact" class="btn-primary nav-hire-btn" style="padding: 10px 24px; font-size: 13px;">Hire Me</a>
 
         <!-- Hamburger button (shown only on mobile) -->
         <button class="nav-hamburger" id="navHamburger" aria-label="Toggle menu" aria-expanded="false">
@@ -336,11 +386,12 @@
 
     <!-- Mobile dropdown menu -->
     <div class="nav-mobile-menu" id="navMobileMenu" role="menu">
-        <a class="nav-mobile-link" href="#bio"     onclick="closeMobileMenu()">Bio</a>
-        <a class="nav-mobile-link" href="#pitch"   onclick="closeMobileMenu()">Why Me</a>
-        <a class="nav-mobile-link" href="#contact" onclick="closeMobileMenu()">Contact</a>
+        <a class="nav-mobile-link" href="{% url 'home' %}#bio"     onclick="closeMobileMenu()">About</a>
+        <a class="nav-mobile-link" href="{% url 'project_list' %}" onclick="closeMobileMenu()">Projects</a>
+        <a class="nav-mobile-link" href="{% url 'post_list' %}"    onclick="closeMobileMenu()">Blog</a>
+        <a class="nav-mobile-link" href="{% url 'home' %}#contact" onclick="closeMobileMenu()">Contact</a>
         <div class="nav-mobile-divider"></div>
-        <a href="#contact" class="btn-primary nav-mobile-hire" onclick="closeMobileMenu()">Hire Me</a>
+        <a href="{% url 'home' %}#contact" class="btn-primary nav-mobile-hire" onclick="closeMobileMenu()">Hire Me</a>
     </div>
 </header>
 
@@ -388,7 +439,7 @@
 </main>
 
 <!-- ============ Footer ============ -->
-<footer style="background: #fff; border-top: 1px solid var(--border); padding: 32px 80px;">
+<footer style="background: #fff; border-top: 1px solid var(--border); padding: 32px clamp(20px, 6vw, 80px);">
     <div style="max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;">
         <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; font-weight: 700; color: var(--primary); letter-spacing: -0.04em;">
             {% block footer_brand %}LESTONE{% endblock %}
@@ -397,9 +448,9 @@
             &copy; {% now "Y" %} {% block footer_name %}Lestone{% endblock %}. All rights reserved.
         </p>
         <div style="display: flex; gap: 24px;">
-            <a href="www.linkedin.com/in/lestone-mandieka" style="font-size: 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500; color: var(--text-muted); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">LinkedIn</a>
-            <a href="www.github.com/Lestone254" style="font-size: 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500; color: var(--text-muted); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">GitHub</a>
-            <a href="https://google.com"" style="font-size: 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500; color: var(--text-muted); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">Email</a>
+            <a href="https://www.linkedin.com/in/lestone-mandieka" target="_blank" rel="noopener" style="font-size: 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500; color: var(--text-muted); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">LinkedIn</a>
+            <a href="https://github.com/Lestone254" target="_blank" rel="noopener" style="font-size: 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500; color: var(--text-muted); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">GitHub</a>
+            <a href="mailto:lestone@mandieka.co.ke" style="font-size: 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500; color: var(--text-muted); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">Email</a>
         </div>
     </div>
 </footer>

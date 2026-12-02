@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Contact | Lestone Mandieka{% endblock %}
+
+{% block content %}
+<div class="page-shell" style="max-width: 720px;">
+    <span class="eyebrow">Contact</span>
+    <h1 class="page-title">Send a message</h1>
+    <div class="section-line" style="margin-bottom: 20px;"></div>
+    <p class="card-text" style="margin-bottom: 28px;">
+        Please check the fields below. You can also email me at
+        <a href="mailto:{{ profile.email }}" class="card-link">{{ profile.email }}</a>.
+    </p>
+    <div class="pitch-card">
+        {% include "partials/contact_form.html" %}
+    </div>
+</div>
+{% endblock %}

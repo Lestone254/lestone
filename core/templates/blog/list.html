@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}{% if topic %}{{ topic }} | {% endif %}Blog | Lestone Mandieka{% endblock %}
+{% block meta_description %}Writing by Lestone Mandieka on data analytics, data engineering, industrial engineering and building software.{% endblock %}
+
+{% block content %}
+<div class="page-shell">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px;">
+        <div>
+            <span class="eyebrow">Blog</span>
+            <h1 class="page-title">{% if topic %}{{ topic }}{% else %}Writing &amp; Notes{% endif %}</h1>
+            <div class="section-line"></div>
+        </div>
+        <a href="{% url 'post_feed' %}" class="card-link"><span class="material-symbols-outlined" style="font-size: 18px;">rss_feed</span> RSS</a>
+    </div>
+
+    {% if topics %}
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin: 32px 0 8px;">
+        <a href="{% url 'post_list' %}" class="{% if not topic %}skill-tag{% else %}tech-tag{% endif %}" style="text-decoration: none;">All</a>
+        {% for t in topics %}
+        <a href="{% url 'post_list' %}?topic={{ t|urlencode }}" class="{% if t|lower == topic|lower %}skill-tag{% else %}tech-tag{% endif %}" style="text-decoration: none;">{{ t }}</a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="card-grid" style="margin-top: 28px;">
+        {% for post in page %}
+            {% include "partials/post_card.html" %}
+        {% empty %}
+            <p class="card-text">No posts yet — check back soon.</p>
+        {% endfor %}
+    </div>
+
+    {% if page.has_other_pages %}
+    <nav style="display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 48px;">
+        {% if page.has_previous %}<a class="btn-outline" href="?{% if topic %}topic={{ topic|urlencode }}&amp;{% endif %}page={{ page.previous_page_number }}">Newer</a>{% endif %}
+        <span class="card-meta">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="btn-outline" href="?{% if topic %}topic={{ topic|urlencode }}&amp;{% endif %}page={{ page.next_page_number }}">Older</a>{% endif %}
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

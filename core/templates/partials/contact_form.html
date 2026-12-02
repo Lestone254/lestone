@@ -1,0 +1,33 @@
+<form method="post" action="{% url 'contact' %}" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-error" style="margin-bottom: 12px;">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    <div class="form-grid">
+        <div class="form-field">
+            <label for="{{ form.name.id_for_label }}">Name</label>
+            {{ form.name }}
+            {% for e in form.name.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="form-field">
+            <label for="{{ form.email.id_for_label }}">Email</label>
+            {{ form.email }}
+            {% for e in form.email.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="form-field full">
+            <label for="{{ form.subject.id_for_label }}">Subject <span style="font-weight: 400; color: var(--text-muted);">(optional)</span></label>
+            {{ form.subject }}
+            {% for e in form.subject.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="form-field full">
+            <label for="{{ form.message.id_for_label }}">Message</label>
+            {{ form.message }}
+            {% for e in form.message.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="hp-field" aria-hidden="true">
+            <label for="{{ form.website.id_for_label }}">Leave this empty</label>
+            {{ form.website }}
+        </div>
+        <div class="full">
+            <button type="submit" class="btn-primary" style="width: 100%;">Send Message</button>
+        </div>
+    </div>
+</form>

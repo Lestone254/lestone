@@ -1,6 +1,5 @@
 {% extends "base.html" %}
 {% load static %}
-{% load humanize %}
 
 {% block title %}{{ profile.name|default:"Lestone" }} | Welcome{% endblock %}
 
@@ -188,6 +187,35 @@
     margin-bottom: 14px;
 }
 
+/* ---------- EDUCATION ---------- */
+.edu-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.edu-status {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #fef3c7;
+    color: #92400e;
+    white-space: nowrap;
+}
+.edu-status.done { background: #dcfce7; color: #166534; }
+
+.contact-form-box {
+    flex: 1 1 380px;
+    max-width: 560px;
+    background: #fff;
+    border-radius: 14px;
+    padding: clamp(22px, 4vw, 32px);
+    color: var(--text-base);
+}
+
 /* ============================================================
    TABLET — 900px
    ============================================================ */
@@ -207,6 +235,10 @@
     }
 
     .pitch-cards {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .edu-grid {
         grid-template-columns: 1fr 1fr;
     }
 }
@@ -234,8 +266,14 @@
         text-align: center;
     }
 
-    .pitch-cards {
+    .pitch-cards,
+    .edu-grid {
         grid-template-columns: 1fr;
+    }
+
+    .contact-form-box {
+        flex-basis: auto;
+        width: 100%;
     }
 
     .portfolio-cta-inner {
@@ -295,30 +333,24 @@
         </p>
 
         <div class="hero-cta">
-            <a href="https://datascienceportfol.io/lestonemandieka" target="_blank" rel="noopener" class="btn-primary">View My Work</a>
-            <a href="{% if profile.cv %}{{ profile.cv.url }}{% else %}#{% endif %}" class="btn-outline">Download CV</a>
+            <a href="{% url 'project_list' %}" class="btn-primary">View My Projects</a>
+            {% if profile.cv %}
+            <a href="{{ profile.cv.url }}" class="btn-outline">Download CV</a>
+            {% else %}
+            <a href="#contact" class="btn-outline">Get In Touch</a>
+            {% endif %}
         </div>
 
         <!-- Stats row -->
         <div class="hero-stats">
+            {% for value, label in profile.stats %}
             <div class="stat-pill">
                 <div class="font-display" style="font-size: clamp(26px, 4vw, 32px); font-weight: 800; color: var(--primary); letter-spacing: -0.03em;">
-                    {{ profile.years_experience|default:"0" }}+
+                    {{ value }}
                 </div>
-                <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Years Experience</div>
+                <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">{{ label }}</div>
             </div>
-            <div class="stat-pill">
-                <div class="font-display" style="font-size: clamp(26px, 4vw, 32px); font-weight: 800; color: var(--primary); letter-spacing: -0.03em;">
-                    {{ profile.projects_count|default:"0" }}+
-                </div>
-                <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Projects Delivered</div>
-            </div>
-            <div class="stat-pill">
-                <div class="font-display" style="font-size: clamp(26px, 4vw, 32px); font-weight: 800; color: var(--primary); letter-spacing: -0.03em;">
-                    {{ profile.clients_count|default:"0" }}+
-                </div>
-                <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Happy Clients</div>
-            </div>
+            {% endfor %}
         </div>
     </div>
 </section>
@@ -349,16 +381,14 @@
                 </div>
 
                 <!-- Skills -->
-                <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px;">
-                    {% for skill in skills %}
-                        <span class="skill-tag">{{ skill }}</span>
-                    {% empty %}
-                        <span class="skill-tag">System Architecture</span>
-                        <span class="skill-tag">React &amp; Next.js</span>
-                        <span class="skill-tag">Cloud Infrastructure</span>
-                        <span class="skill-tag">Django &amp; Python</span>
-                        <span class="skill-tag">Product Strategy</span>
-                        <span class="skill-tag">DevOps &amp; CI/CD</span>
+                <div style="display: flex; flex-direction: column; gap: 18px; margin-top: 32px;">
+                    {% for group, items in skills.items %}
+                    <div>
+                        <div style="font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #111827; margin-bottom: 10px;">{{ group }}</div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                            {% for skill in items %}<span class="skill-tag">{{ skill }}</span>{% endfor %}
+                        </div>
+                    </div>
                     {% endfor %}
                 </div>
             </div>
@@ -383,31 +413,88 @@
 
 
 <!-- ════════════════════════════════════════
-     PORTFOLIO CTA SECTION
+     EDUCATION SECTION
 ════════════════════════════════════════ -->
-<section class="portfolio-cta-section">
-    <div class="portfolio-cta-inner">
-        <div style="max-width: 560px;">
-            <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent);">Featured Work</span>
-            <h2 class="font-display" style="font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -0.03em; color: #111827; margin-top: 12px; margin-bottom: 16px;">
-                Projects &amp; Case Studies
-            </h2>
-            <div class="section-line" style="margin-bottom: 24px;"></div>
-            <p style="font-size: 16px; line-height: 1.75; color: var(--text-muted); font-weight: 300;">
-                From real-time analytics engines to zero-trust security APIs — browse the full collection of shipped products, open-source contributions and client case studies.
-            </p>
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 16px; align-items: flex-start;">
-            <a href="https://datascienceportfol.io/lestonemandieka" target="_blank" rel="noopener" class="btn-primary" style="display: inline-flex; align-items: center; gap: 10px;">
-                View Full Portfolio
-                <span class="material-symbols-outlined" style="font-size: 20px;">arrow_forward</span>
-            </a>
-            <p style="font-size: 13px; color: var(--text-muted);">
-                {% if profile.projects_count %}{{ profile.projects_count }}{% else %}40{% endif %}+ projects &middot; Open source &middot; Client work
-            </p>
+<section id="education" class="portfolio-cta-section">
+    <div style="max-width: 1280px; margin: 0 auto;">
+        <span class="eyebrow">Education &amp; Training</span>
+        <h2 class="font-display" style="font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -0.03em; color: #111827; margin-top: 12px;">
+            Where I'm Learning
+        </h2>
+        <div class="section-line" style="margin-bottom: 36px;"></div>
+        <div class="edu-grid">
+            {% for item in education %}
+            <div class="pitch-card">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px;">
+                    <span class="material-symbols-outlined" style="font-size: 32px; color: var(--accent);">{{ item.icon }}</span>
+                    <span class="edu-status{% if item.status == 'Completed' %} done{% endif %}">{{ item.status }}</span>
+                </div>
+                <h4 class="font-display" style="font-size: 17px; font-weight: 700; margin-bottom: 8px; color: #111827;">{{ item.title }}</h4>
+                <p style="font-size: 14px; color: var(--text-muted); line-height: 1.6; font-weight: 300;">{{ item.detail }}</p>
+            </div>
+            {% endfor %}
         </div>
     </div>
 </section>
+
+
+<!-- ════════════════════════════════════════
+     PROJECTS SECTION
+════════════════════════════════════════ -->
+<section id="projects" class="bio-section">
+    <div class="section-shell">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 36px;">
+            <div style="max-width: 620px;">
+                <span class="eyebrow">Featured Work</span>
+                <h2 class="font-display" style="font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -0.03em; color: #111827; margin-top: 12px;">
+                    Projects
+                </h2>
+                <div class="section-line" style="margin-bottom: 20px;"></div>
+                <p style="font-size: 16px; line-height: 1.75; color: var(--text-muted); font-weight: 300;">
+                    Live platforms I have built and run, and the data work from my ALX training.
+                </p>
+            </div>
+            <a href="{% url 'project_list' %}" class="btn-outline" style="display: inline-flex; align-items: center; gap: 8px;">
+                All projects <span class="material-symbols-outlined" style="font-size: 18px;">arrow_forward</span>
+            </a>
+        </div>
+        <div class="card-grid">
+            {% for project in projects %}
+                {% include "partials/project_card.html" %}
+            {% empty %}
+                <p class="card-text">Projects are on their way.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+
+{% if posts %}
+<!-- ════════════════════════════════════════
+     LATEST POSTS SECTION
+════════════════════════════════════════ -->
+<section id="blog" class="portfolio-cta-section">
+    <div style="max-width: 1280px; margin: 0 auto;">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 36px;">
+            <div>
+                <span class="eyebrow">From the Blog</span>
+                <h2 class="font-display" style="font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -0.03em; color: #111827; margin-top: 12px;">
+                    Latest Writing
+                </h2>
+                <div class="section-line"></div>
+            </div>
+            <a href="{% url 'post_list' %}" class="btn-outline" style="display: inline-flex; align-items: center; gap: 8px;">
+                All posts <span class="material-symbols-outlined" style="font-size: 18px;">arrow_forward</span>
+            </a>
+        </div>
+        <div class="card-grid">
+            {% for post in posts %}
+                {% include "partials/post_card.html" %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
 
 
 <!-- ════════════════════════════════════════
@@ -440,19 +527,19 @@
         <!-- Value props -->
         <div class="pitch-cards">
             <div class="pitch-card">
-                <span class="material-symbols-outlined" style="font-size: 36px; color: var(--accent); margin-bottom: 16px; display: block;">speed</span>
-                <h4 class="font-display" style="font-size: 18px; font-weight: 700; margin-bottom: 10px; color: #111827;">Performance</h4>
-                <p style="font-size: 15px; color: var(--text-muted); line-height: 1.6; font-weight: 300;">Optimising every millisecond of the user journey, from CDN edge to database query.</p>
+                <span class="material-symbols-outlined" style="font-size: 36px; color: var(--accent); margin-bottom: 16px; display: block;">account_tree</span>
+                <h4 class="font-display" style="font-size: 18px; font-weight: 700; margin-bottom: 10px; color: #111827;">Systems Thinking</h4>
+                <p style="font-size: 15px; color: var(--text-muted); line-height: 1.6; font-weight: 300;">An industrial engineer's eye for how work flows, where it breaks and what to measure.</p>
             </div>
             <div class="pitch-card">
-                <span class="material-symbols-outlined" style="font-size: 36px; color: var(--accent); margin-bottom: 16px; display: block;">security</span>
-                <h4 class="font-display" style="font-size: 18px; font-weight: 700; margin-bottom: 10px; color: #111827;">Security</h4>
-                <p style="font-size: 15px; color: var(--text-muted); line-height: 1.6; font-weight: 300;">Security-first mindset embedded at every layer — zero trust, least privilege, always.</p>
+                <span class="material-symbols-outlined" style="font-size: 36px; color: var(--accent); margin-bottom: 16px; display: block;">query_stats</span>
+                <h4 class="font-display" style="font-size: 18px; font-weight: 700; margin-bottom: 10px; color: #111827;">Data to Decisions</h4>
+                <p style="font-size: 15px; color: var(--text-muted); line-height: 1.6; font-weight: 300;">SQL, Python and clear dashboards that answer the questions a business actually asks.</p>
             </div>
             <div class="pitch-card">
-                <span class="material-symbols-outlined" style="font-size: 36px; color: var(--accent); margin-bottom: 16px; display: block;">architecture</span>
-                <h4 class="font-display" style="font-size: 18px; font-weight: 700; margin-bottom: 10px; color: #111827;">Scalability</h4>
-                <p style="font-size: 15px; color: var(--text-muted); line-height: 1.6; font-weight: 300;">Building for today's load while anticipating tomorrow's 10× demand without rewrites.</p>
+                <span class="material-symbols-outlined" style="font-size: 36px; color: var(--accent); margin-bottom: 16px; display: block;">rocket_launch</span>
+                <h4 class="font-display" style="font-size: 18px; font-weight: 700; margin-bottom: 10px; color: #111827;">Shipped, Not Just Planned</h4>
+                <p style="font-size: 15px; color: var(--text-muted); line-height: 1.6; font-weight: 300;">Two production platforms with real payments, real users and mobile apps, built end to end.</p>
             </div>
         </div>
     </div>
@@ -465,25 +552,25 @@
 <section id="contact" class="contact-section">
     <div class="section-shell">
         <div class="contact-card">
-            <div style="max-width: 540px;">
+            <div style="max-width: 440px;">
                 <h2 class="contact-heading font-display">
-                    Let's Build Something Great
+                    Let's Work Together
                 </h2>
                 <p style="font-size: clamp(15px, 2vw, 17px); line-height: 1.7; color: rgba(255,255,255,0.8); font-weight: 300;">
-                    Currently accepting high-impact projects and engineering leadership roles. Reach out to start a conversation.
+                    Open to data analytics, data engineering and industrial engineering roles, and to
+                    building web platforms. Send a message here or email me directly.
                 </p>
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 16px; align-items: flex-start;">
-                <a href="mailto:{{ profile.email|default:'hello@example.com' }}"
-                   style="background: #fff; color: var(--primary); padding: 16px 36px; border-radius: 10px; font-weight: 600; font-size: 15px; text-decoration: none; transition: opacity 0.2s; display: inline-block; white-space: nowrap;"
-                   onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
-                    Get In Touch
+                <a href="mailto:{{ profile.email }}" style="display: inline-flex; align-items: center; gap: 8px; margin-top: 24px; color: #fff; font-weight: 600; font-size: 16px; text-decoration: none; word-break: break-all;">
+                    <span class="material-symbols-outlined" style="font-size: 22px;">mail</span>{{ profile.email }}
                 </a>
-                <div class="contact-links" style="display: flex; gap: 24px; margin-top: 8px; flex-wrap: wrap;">
-                    <a href="{{ profile.linkedin|default:'linked.com/in/lestone-mandieka' }}" style="font-size: 14px; color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.7)'">LinkedIn</a>
-                    <a href="{{ profile.github|default:'github.com/Lestone254' }}" style="font-size: 14px; color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.7)'">GitHub</a>
-                    <a href="{{ profile.twitter|default:'#' }}" style="font-size: 14px; color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.7)'">X / Twitter</a>
+                <div class="contact-links" style="display: flex; gap: 24px; margin-top: 20px; flex-wrap: wrap;">
+                    <a href="{{ profile.linkedin }}" target="_blank" rel="noopener" style="font-size: 14px; color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.7)'">LinkedIn</a>
+                    <a href="{{ profile.github }}" target="_blank" rel="noopener" style="font-size: 14px; color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.7)'">GitHub</a>
+                    <a href="{{ profile.data_portfolio }}" target="_blank" rel="noopener" style="font-size: 14px; color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.7)'">Data Portfolio</a>
                 </div>
+            </div>
+            <div class="contact-form-box">
+                {% include "partials/contact_form.html" %}
             </div>
         </div>
     </div>

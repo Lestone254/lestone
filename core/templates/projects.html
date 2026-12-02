@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Projects | Lestone Mandieka{% endblock %}
+{% block meta_description %}Projects by Lestone Mandieka: live Django platforms, data analytics and data engineering work.{% endblock %}
+
+{% block content %}
+<div class="page-shell">
+    <span class="eyebrow">Work</span>
+    <h1 class="page-title">Projects</h1>
+    <div class="section-line" style="margin-bottom: 20px;"></div>
+    <p class="card-text" style="max-width: 680px; font-size: 17px;">
+        Platforms I have built and run in production, and analysis and data engineering projects from my ALX training.
+    </p>
+
+    {% for label, items in groups %}
+    <h2 style="font-size: 22px; font-weight: 700; color: #111827; margin: 48px 0 20px;">{{ label }}</h2>
+    <div class="card-grid">
+        {% for project in items %}
+            {% include "partials/project_card.html" with show_description=True %}
+        {% endfor %}
+    </div>
+    {% empty %}
+    <p class="card-text" style="margin-top: 40px;">Projects are on their way.</p>
+    {% endfor %}
+
+    <div class="pitch-card" style="margin-top: 56px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px;">
+        <div>
+            <h3 class="card-title">More data projects</h3>
+            <p class="card-text">Notebooks, SQL analysis and dashboards are collected on my data science portfolio.</p>
+        </div>
+        <a href="{{ profile.data_portfolio }}" target="_blank" rel="noopener" class="btn-primary">Open Data Portfolio</a>
+    </div>
+</div>
+{% endblock %}

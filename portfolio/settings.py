@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -8,12 +9,17 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-uqp-33pv%t2iz(ea_1#t=!-bk+actjhty7h)eou-*2gvi(+mw$'
+# Production sets DJANGO_SECRET_KEY (see passenger_wsgi.py); the fallback is for local development only.
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY',
+                            'django-insecure-uqp-33pv%t2iz(ea_1#t=!-bk+actjhty7h)eou-*2gvi(+mw$')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# On by default for local runserver; passenger_wsgi.py turns it off on the live site.
+DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
 
 ALLOWED_HOSTS = [
+    "mandieka.co.ke",
+    "www.mandieka.co.ke",
     "lestone-production.up.railway.app",
     "127.0.0.1",
     "localhost",
@@ -117,7 +123,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-IME_ZONE = 'Africa/Nairobi'
+TIME_ZONE = 'Africa/Nairobi'
 
 USE_I18N = True
 
@@ -139,4 +145,13 @@ MEDIA_URL = '/media/'  # URL to use when referring to media files
 MEDIA_ROOT = BASE_DIR / 'media'  # Directory where media files are stored
 
 # Whitenoise settings for serving static files in production
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+# (STATICFILES_STORAGE was removed in Django 5.1; STORAGES replaces it)
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
+}
+
+CSRF_TRUSTED_ORIGINS = ['https://mandieka.co.ke', 'https://www.mandieka.co.ke']
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True

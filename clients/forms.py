@@ -4,6 +4,8 @@ from django import forms
 from django.conf import settings
 from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm
 
+from admin_panel.security import ThrottledLoginMixin
+
 from .models import (Agreement, AgreementTemplate, ChangeRequest, Client, ClientProject, Invoice, Lead,
                      Milestone, Payment, Review)
 
@@ -45,7 +47,7 @@ class LeadForm(forms.ModelForm):
 # Client portal
 # ---------------------------------------------------------------------------
 
-class PortalLoginForm(AuthenticationForm):
+class PortalLoginForm(ThrottledLoginMixin, AuthenticationForm):
     username = forms.EmailField(label="Email", widget=forms.EmailInput(attrs={"autofocus": True, "autocomplete": "email"}))
 
     def clean_username(self):

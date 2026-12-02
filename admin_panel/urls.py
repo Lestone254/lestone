@@ -1,7 +1,7 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path, reverse_lazy
 
-from . import views, views_clients as vc
+from . import views, views_clients as vc, views_security as vs
 
 app_name = "admin_panel"
 
@@ -59,9 +59,9 @@ urlpatterns = [
     path("reviews/<int:pk>/action/", vc.review_action, name="review_action"),
 
     # Account
-    path("login/", auth_views.LoginView.as_view(
-        template_name="admin_panel/login.html", redirect_authenticated_user=True,
-        next_page=reverse_lazy("admin_panel:dashboard")), name="login"),
+    path("login/", vs.StaffLoginView.as_view(), name="login"),
+    path("login/verify/", vs.login_verify, name="login_verify"),
+    path("security/", vs.security_settings, name="security"),
     path("logout/", auth_views.LogoutView.as_view(next_page=reverse_lazy("admin_panel:login")), name="logout"),
     path("password/", auth_views.PasswordChangeView.as_view(
         template_name="admin_panel/password.html",

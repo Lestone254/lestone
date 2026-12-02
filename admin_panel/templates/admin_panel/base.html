@@ -71,6 +71,10 @@
             <a href="{% url 'admin_panel:password_change' %}" class="side-link {% if name == 'password_change' %}active{% endif %}">
                 <span class="material-symbols-outlined" aria-hidden="true">key</span><span>Change password</span>
             </a>
+            <a href="{% url 'admin_panel:security' %}" class="side-link {% if name == 'security' %}active{% endif %}">
+                <span class="material-symbols-outlined" aria-hidden="true">shield_lock</span><span>Security</span>
+                {% if panel_2fa_off %}<span class="count" aria-label="Two-factor sign-in is off">!</span>{% endif %}
+            </a>
             <a href="{% url 'admin:index' %}" class="side-link">
                 <span class="material-symbols-outlined" aria-hidden="true">database</span><span>Django admin</span>
             </a>

@@ -1,0 +1,112 @@
+{% extends "admin_panel/base.html" %}
+{% block title %}Security{% endblock %}
+{% block page_title %}Security{% endblock %}
+{% block page_subtitle %}Two-factor sign-in and recent sign-in attempts{% endblock %}
+
+{% block content %}
+<div class="stack" style="max-width: 720px;">
+
+    {% if new_codes %}
+    <section class="card card-pad">
+        <h3 class="section-label">Your recovery codes</h3>
+        <p class="small">Each one signs you in once if you lose your phone. They won't be shown again: save them in your password manager or print this page.</p>
+        <ul class="recovery-codes mono">{% for c in new_codes %}<li>{{ c }}</li>{% endfor %}</ul>
+        <div class="row" style="margin-top: 16px;">
+            <button type="button" class="btn btn-light" onclick="window.print()"><span class="material-symbols-outlined" aria-hidden="true">print</span> Print</button>
+            <a href="{% url 'admin_panel:security' %}" class="btn btn-primary">I've saved them</a>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="card card-pad">
+        <div class="spread">
+            <h3 class="section-label" style="margin: 0;">Two-factor sign-in</h3>
+            {% if device %}<span class="badge tone-green">On</span>{% else %}<span class="badge tone-red">Off</span>{% endif %}
+        </div>
+
+        {% if device %}
+        <p class="small muted">Since {{ device.created_at|date:"j F Y" }}. Signing in asks for a code from your authenticator app after your password. {{ device.recovery_codes|length }} recovery code{{ device.recovery_codes|length|pluralize }} left.</p>
+        <div class="grid grid-2" style="margin-top: 20px;">
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="new_codes">
+                <div class="field">
+                    <label for="id_code_new">Code from the app</label>
+                    <input type="text" id="id_code_new" name="code" inputmode="numeric" autocomplete="one-time-code" required>
+                </div>
+                <button class="btn btn-light" style="margin-top: 12px;">Make new recovery codes</button>
+            </form>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="disable">
+                <div class="field">
+                    <label for="id_code_off">Code from the app or a recovery code</label>
+                    <input type="text" id="id_code_off" name="code" autocomplete="one-time-code" required>
+                </div>
+                <button class="btn btn-danger" style="margin-top: 12px;">Turn off two-factor</button>
+            </form>
+        </div>
+        {% else %}
+        <p class="small muted">With this on, a stolen password isn't enough to get in: signing in also needs a 6-digit code from an app on your phone (Google Authenticator, Microsoft Authenticator, 1Password, Authy…).</p>
+        <ol class="setup-steps">
+            <li>
+                <strong>Add this account to your authenticator app.</strong> Scan the QR code, or choose "Enter a setup key" and type the key.
+                <div class="setup-key">
+                    {% if qr %}<div class="qr" aria-label="QR code for your authenticator app">{{ qr|safe }}</div>{% endif %}
+                    <div>
+                        <p class="small muted" style="margin: 0 0 4px;">Setup key</p>
+                        <p class="mono" style="font-size: 15px; margin: 0; word-break: break-all;">{{ secret }}</p>
+                        <p class="small" style="margin: 10px 0 0;"><a class="link" href="{{ uri }}">Open in an authenticator app on this device</a></p>
+                    </div>
+                </div>
+            </li>
+            <li>
+                <strong>Type the 6-digit code the app shows.</strong>
+                <form method="post" class="row" style="margin-top: 10px; align-items: flex-end;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="enable">
+                    <div class="field" style="margin: 0;">
+                        <label for="id_code_on" class="sr-only">Code</label>
+                        <input type="text" id="id_code_on" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" required style="width: 140px; letter-spacing: .2em;">
+                    </div>
+                    <button class="btn btn-primary">Turn on</button>
+                </form>
+            </li>
+        </ol>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <div class="card-pad" style="padding-bottom: 0;">
+            <h3 class="section-label">Recent sign-ins to your account</h3>
+            <p class="small muted">After 5 failed tries in 15 minutes the account is locked for 15 minutes; one address gets 20 tries across all accounts.</p>
+        </div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>When</th><th>Result</th><th>Address</th></tr></thead>
+                <tbody>
+                {% for a in attempts %}
+                <tr>
+                    <td class="small">{{ a.created_at|date:"j M Y, H:i" }}</td>
+                    <td>{% if a.succeeded %}<span class="badge tone-green">Signed in</span>{% else %}<span class="badge tone-red">Wrong {% if a.step == 'code' %}code{% else %}password{% endif %}</span>{% endif %}</td>
+                    <td class="small mono">{{ a.ip|default:"—" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="small muted">No sign-ins recorded yet.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<style>
+    .recovery-codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; list-style: none; padding: 0; margin: 16px 0 0; font-size: 15px; }
+    .recovery-codes li { padding: 8px 12px; background: #f9fafb; border: 1px solid var(--line); border-radius: 8px; text-align: center; }
+    .setup-steps { margin: 20px 0 0; padding-left: 20px; }
+    .setup-steps > li + li { margin-top: 20px; }
+    .setup-key { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+    .qr svg { width: 168px; height: 168px; display: block; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+{% endblock %}

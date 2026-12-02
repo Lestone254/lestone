@@ -8,6 +8,8 @@ def panel(request):
         return {}
     from clients.models import ChangeRequest, Lead, Milestone, Review
     from core.models import ContactMessage
+
+    from .models import TwoFactor
     return {
         "panel_new_messages": ContactMessage.objects.filter(handled=False).count(),
         "panel_new_leads": Lead.objects.filter(status="new").count(),
@@ -15,4 +17,5 @@ def panel(request):
         + Milestone.objects.filter(status="revision").count(),
         "panel_new_reviews": Review.objects.filter(is_approved=False, allow_publish=True).count(),
         "panel_client_pages": CLIENT_PAGES,
+        "panel_2fa_off": not TwoFactor.objects.filter(user=request.user).exists(),
     }

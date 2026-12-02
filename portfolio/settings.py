@@ -172,6 +172,10 @@ CSRF_TRUSTED_ORIGINS = ['https://mandieka.co.ke', 'https://www.mandieka.co.ke']
 if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+    # Browsers remember to use HTTPS only. Subdomains (cPanel, webmail) are left out on purpose.
+    SECURE_HSTS_SECONDS = 365 * 24 * 3600
+# LiteSpeed already redirects http:// to https:// before Django sees the request.
+SILENCED_SYSTEM_CHECKS = ['security.W008']
 
 # Email: the contact form sends to CONTACT_EMAIL. On cPanel the local mail
 # server accepts mail on localhost:25; locally it is printed to the console.

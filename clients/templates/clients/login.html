@@ -6,7 +6,7 @@
         {% csrf_token %}
         <h1 style="font-size: 22px;">Client portal</h1>
         <p class="muted" style="margin: 4px 0 20px;">Sign in to follow your project, sign agreements and pay invoices.</p>
-        {% if form.non_field_errors %}<div class="alert alert-error">{% for e in form.non_field_errors %}{% if "isn't a client" in e %}{{ e }}{% else %}That email and password don't match. Check them, or reset your password.{% endif %}{% endfor %}</div>{% endif %}
+        {% if form.non_field_errors %}<div class="alert alert-error">{% for e in form.non_field_errors %}{% if "isn't a client" in e or "Too many" in e %}{{ e }}{% else %}That email and password don't match. Check them, or reset your password.{% endif %}{% endfor %}</div>{% endif %}
         <div class="field"><label for="id_username">Email</label>{{ form.username }}</div>
         <div class="field"><label for="id_password">Password</label>{{ form.password }}</div>
         <input type="hidden" name="next" value="{{ next }}">

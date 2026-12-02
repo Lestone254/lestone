@@ -1,3 +1,5 @@
+import base64
+import time
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
@@ -8,10 +10,13 @@ from django.utils import timezone
 
 from core.models import ContactMessage, Education, Post, Project, SiteProfile
 
+from . import security
+from .models import LoginAttempt, TwoFactor
+
 User = get_user_model()
 
 PAGES = ["dashboard", "posts", "post_create", "projects", "project_create", "messages",
-         "profile", "education_create", "password_change"]
+         "profile", "education_create", "password_change", "security"]
 
 
 class AccessTests(TestCase):
@@ -162,3 +167,150 @@ class ProfileTests(PanelTestCase):
         item = Education.objects.get(title="Six Sigma Green Belt")
         self.client.post(reverse("admin_panel:education_edit", args=[item.pk]), {"delete": "1"})
         self.assertFalse(Education.objects.filter(pk=item.pk).exists())
+
+
+class LockoutTests(TestCase):
+    def setUp(self):
+        self.me = User.objects.create_user("me", password="right-pass", is_staff=True)
+
+    def sign_in(self, password, username="me", **extra):
+        return self.client.post(reverse("admin_panel:login"), {"username": username, "password": password}, **extra)
+
+    def test_five_wrong_passwords_lock_the_account_for_15_minutes(self):
+        for _ in range(5):
+            self.assertContains(self.sign_in("wrong"), "don&#x27;t match a staff account")
+        resp = self.sign_in("right-pass")
+        self.assertContains(resp, "Too many failed attempts")
+        self.assertNotIn("_auth_user_id", self.client.session)
+        LoginAttempt.objects.update(created_at=timezone.now() - timedelta(minutes=16))
+        self.assertRedirects(self.sign_in("right-pass"), reverse("admin_panel:dashboard"))
+
+    def test_a_good_sign_in_resets_the_count(self):
+        for _ in range(4):
+            self.sign_in("wrong")
+        self.assertRedirects(self.sign_in("right-pass"), reverse("admin_panel:dashboard"))
+        self.client.logout()
+        for _ in range(4):
+            self.sign_in("wrong")
+        self.assertRedirects(self.sign_in("right-pass"), reverse("admin_panel:dashboard"))
+
+    def test_one_address_is_limited_across_accounts(self):
+        for i in range(20):
+            self.sign_in("x", username=f"guess{i}", REMOTE_ADDR="203.0.113.9")
+        self.assertContains(self.sign_in("right-pass", REMOTE_ADDR="203.0.113.9"), "Too many failed attempts")
+        self.assertRedirects(self.sign_in("right-pass", REMOTE_ADDR="198.51.100.1"), reverse("admin_panel:dashboard"))
+
+    def test_non_staff_cannot_sign_in_to_the_panel(self):
+        User.objects.create_user("visitor", password="pw-visitor")
+        self.assertContains(self.sign_in("pw-visitor", username="visitor"), "don&#x27;t match a staff account")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_client_portal_login_is_limited_too(self):
+        from clients.models import Client
+        user = User.objects.create_user("amina@example.com", email="amina@example.com", password="pw-amina")
+        Client.objects.create(name="Amina", email="amina@example.com", user=user)
+        url = reverse("portal:login")
+        for _ in range(5):
+            self.client.post(url, {"username": "amina@example.com", "password": "nope"})
+        self.assertContains(self.client.post(url, {"username": "Amina@example.com", "password": "pw-amina"}),
+                            "Too many failed attempts")
+
+    def test_signed_in_client_sees_the_form_not_a_403(self):
+        self.client.force_login(User.objects.create_user("visitor", password="x"))
+        self.assertContains(self.client.get(reverse("admin_panel:login")), "Sign in to the admin panel")
+
+    def test_django_admin_login_goes_through_the_panel(self):
+        self.assertRedirects(self.client.get("/admin/login/?next=/admin/"),
+                             reverse("admin_panel:login") + "?next=/admin/", fetch_redirect_response=False)
+
+
+class TwoFactorTests(TestCase):
+    def setUp(self):
+        self.me = User.objects.create_user("me", password="right-pass", is_staff=True)
+
+    def code(self, offset=0):
+        device = TwoFactor.objects.get(user=self.me)
+        return security.totp(device.secret, device.last_step + 1 + offset)
+
+    def turn_on(self):
+        self.client.force_login(self.me)
+        self.client.get(reverse("admin_panel:security"))
+        secret = self.client.session["2fa_setup"]
+        resp = self.client.post(reverse("admin_panel:security"),
+                                {"action": "enable", "code": security.totp(secret, int(time.time()) // 30)})
+        self.client.logout()
+        return resp
+
+    def password_step(self):
+        return self.client.post(reverse("admin_panel:login"), {"username": "me", "password": "right-pass"})
+
+    def test_turning_on_shows_recovery_codes_once(self):
+        resp = self.turn_on()
+        self.assertEqual(len(resp.context["new_codes"]), 8)
+        self.assertEqual(len(TwoFactor.objects.get(user=self.me).recovery_codes), 8)
+
+    def test_wrong_setup_code_turns_nothing_on(self):
+        self.client.force_login(self.me)
+        self.client.get(reverse("admin_panel:security"))
+        self.client.post(reverse("admin_panel:security"), {"action": "enable", "code": "000000"})
+        self.assertFalse(TwoFactor.objects.exists())
+
+    def test_sign_in_needs_the_code_after_the_password(self):
+        self.turn_on()
+        self.assertRedirects(self.password_step(), reverse("admin_panel:login_verify"))
+        self.assertNotIn("_auth_user_id", self.client.session)
+        resp = self.client.post(reverse("admin_panel:login_verify"), {"code": "000000"})
+        self.assertContains(resp, "That code isn&#x27;t right")
+        self.assertNotIn("_auth_user_id", self.client.session)
+        code = self.code()
+        self.assertRedirects(self.client.post(reverse("admin_panel:login_verify"), {"code": code}),
+                             reverse("admin_panel:dashboard"))
+        self.assertEqual(int(self.client.session["_auth_user_id"]), self.me.pk)
+        # The same code can't be used again.
+        self.client.logout()
+        self.password_step()
+        self.assertContains(self.client.post(reverse("admin_panel:login_verify"), {"code": code}), "isn&#x27;t right")
+
+    def test_recovery_code_works_once(self):
+        codes = self.turn_on().context["new_codes"]
+        self.password_step()
+        self.assertRedirects(self.client.post(reverse("admin_panel:login_verify"), {"code": codes[0].upper()}),
+                             reverse("admin_panel:dashboard"))
+        self.client.logout()
+        self.password_step()
+        self.assertContains(self.client.post(reverse("admin_panel:login_verify"), {"code": codes[0]}), "isn&#x27;t right")
+
+    def test_wrong_codes_count_towards_the_lockout(self):
+        self.turn_on()
+        self.password_step()
+        for _ in range(5):
+            self.client.post(reverse("admin_panel:login_verify"), {"code": "000000"})
+        resp = self.client.post(reverse("admin_panel:login_verify"), {"code": self.code()}, follow=True)
+        self.assertContains(resp, "Too many failed attempts")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_code_step_times_out(self):
+        self.turn_on()
+        self.password_step()
+        session = self.client.session
+        session["2fa_pending"]["at"] -= 600
+        session.save()
+        resp = self.client.post(reverse("admin_panel:login_verify"), {"code": self.code()}, follow=True)
+        self.assertContains(resp, "timed out")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_verify_page_without_a_password_step_goes_to_login(self):
+        self.assertRedirects(self.client.get(reverse("admin_panel:login_verify")), reverse("admin_panel:login"))
+
+    def test_turning_off_needs_a_code(self):
+        self.turn_on()
+        self.client.force_login(self.me)
+        self.client.post(reverse("admin_panel:security"), {"action": "disable", "code": "000000"})
+        self.assertTrue(TwoFactor.objects.exists())
+        self.client.post(reverse("admin_panel:security"), {"action": "disable", "code": self.code()})
+        self.assertFalse(TwoFactor.objects.exists())
+
+    def test_totp_matches_the_rfc_6238_test_vector(self):
+        secret = base64.b32encode(b"12345678901234567890").decode()
+        self.assertEqual(security.totp(secret, 59 // 30), "287082")
+        self.assertEqual(security.totp(secret, 1111111109 // 30), "081804")
